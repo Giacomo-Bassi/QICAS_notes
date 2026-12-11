@@ -1,0 +1,16 @@
+# Calculation outputs, figures, slides
+/calc_result/
+/Figures/
+/Presentation/
+
+# Test inputs in the root
+/BeH2_interfaceTest.inp
+/BeH2_qicas_try.inp
+
+# PDFs
+/QICAS benchmark-2026-06-16-133505.pdf
+/spin_free_qicas_11Jun2026.pdf
+
+# Python bytecode (there are some .pyc files in the project)
+__pycache__/
+*.pyc

@@ -1,0 +1,122 @@
+*-------------------------------------------------------------------------------
+* Molecule: Cu2O2 2+ along the F00..F100 coordinate, D2h
+* Basis: ANO-RCC-VTZP
+* Responsible person: G. Bassi
+* Comments: reference 29o (28e,29o), m = 64, conv_thresh = 1e-2; targets 16e14o; in-job HF baselines for each target
+*-------------------------------------------------------------
+
+> export MOLCAS_MOLDEN=ON
+> export MOLCAS_PRINT=2
+> export HDF5=ON
+> export MOLCAS_TRAP=ON
+
+&GATEWAY
+
+ coord = Cu2O2_F00.xyz
+ basis = Cu.ANO-rcc-VTZP, O.ANO-rcc-VTZP
+ group = full
+ Douglas-Kroll
+ AMFI
+ SDipole
+ RICD
+
+&SEWARD
+
+&SCF
+Charge = 2
+
+* A: in-plane only
+&RASSCF
+
+ CIONLY
+ File = $Project.scf.h5
+ Spin = 1
+ Nactel = 16
+ Inactive = 7 4 4 2 5 3 2 1
+ Ras2 =     4 0 3 0 4 0 3 0
+ CIroot = 1 1 1
+
+>>> COPY $Project.rasscf.h5 $Project.16e14o_no_qicas_casCI.h5
+
+* A: in-plane only
+&RASSCF
+
+ File = $Project.scf.h5
+ Spin = 1
+ Nactel = 16
+ Inactive = 7 4 4 2 5 3 2 1
+ Ras2 =     4 0 3 0 4 0 3 0
+ CIroot = 1 1 1
+
+>>> COPY $Project.rasscf.h5 $Project.16e14o_no_qicas_casSCF.h5
+
+*-------------------------------------------------------------
+* Reference (28e,29o): ag 6-13, b2u 3-8, b1u 5-12, b3g 2-8 (the in-plane window of 221036)
+*            ag b3u b2u b1g b1u b2g b3g au
+*  Inactive   5 4 2 2 4 3 1 1
+*  Ras2       8 0 6 0 8 0 7 0
+*-------------------------------------------------------------
+
+&DMRGSCF
+
+ActiveSpaceOptimizer=QCMaquis
+donotdelete=1
+DMRGSettings
+  conv_thresh        = 1e-2
+  nsweeps            = 100000
+  max_bond_dimension = 64
+  MEASURE[2rdm] = 1
+
+EndDMRGSettings
+
+OOptimizationSettings
+
+ CIONLY
+ File = $Project.scf.h5
+ Spin = 1
+ Charge = 2
+
+ Inactive = 5 4 2 2 4 3 1 1
+ Ras2 =     8 0 6 0 8 0 7 0
+
+ SOCC=22222000222000222200002200000
+
+ CIroot = 1 1 1
+
+ EndOOptimizationSettings
+
+>>> COPY $Project.dmrgscf.h5 $Project.ref_dmrgCI.h5
+
+*-------------------------------------------------------------
+* QICAS target A: in-plane only
+
+&QICAS
+
+FILE=$Project.ref_dmrgCI.h5
+RDMS=$Project.results_state.0.h5
+
+HYBR
+
+ Inactive =        7 4 4 2 5 3 2 1
+ Actorbitals =     4 0 3 0 4 0 3 0
+
+>>> COPY $Project.qicas.h5 $Project.16e14o_qicas.h5
+
+&RASSCF
+
+ CIONLY
+ Charge = 2
+ File = $Project.16e14o_qicas.h5
+
+ CIroot = 1 1 1
+
+>>> COPY $Project.rasscf.h5 $Project.16e14o_qicas_casCI.h5
+
+&RASSCF
+
+ Charge = 2
+ File = $Project.16e14o_qicas.h5
+
+ CIroot = 1 1 1
+
+>>> COPY $Project.rasscf.h5 $Project.16e14o_qicas_casSCF.h5

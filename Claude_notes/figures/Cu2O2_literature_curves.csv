@@ -1,0 +1,27 @@
+legend,geometry,relative_energy_kcal_mol,uncertainty_kcal_mol
+"fp-AFQMC, ANO-RCC TZ, X2C [M21-fp]",F00,29,1
+"fp-AFQMC, BS1 [M21-fp]",F00,24.1,0.6
+"fp-AFQMC, BS1 [M21-fp]",F20,16.5,0.6
+"fp-AFQMC, BS1 [M21-fp]",F40,9.6,0.6
+"fp-AFQMC, BS1 [M21-fp]",F60,4.3,0.6
+"fp-AFQMC, BS1 [M21-fp]",F80,-0.6,0.6
+"fp-AFQMC, BS1 [M21-fp]",F100,0.0,
+"DMRG-SCF (28,32), large ANO [Y10-CT]",F00,26.4,
+"DMRG-SCF (28,32), large ANO [Y10-CT]",F20,17.9,
+"DMRG-SCF (28,32), large ANO [Y10-CT]",F40,11.0,
+"DMRG-SCF (28,32), large ANO [Y10-CT]",F60,5.1,
+"DMRG-SCF (28,32), large ANO [Y10-CT]",F80,1.1,
+"DMRG-SCF (28,32), large ANO [Y10-CT]",F100,0.0,
+"DMRG-SCF (32,28), entropy-selected, Cu ECP / O ANO-S [S16-autoCAS]",F00,21.8,
+"CASSCF (16,14), BS1 [C06]",F00,0.2,
+"CASSCF (16,14), BS1 [C06]",F20,-7.2,
+"CASSCF (16,14), BS1 [C06]",F40,-12.7,
+"CASSCF (16,14), BS1 [C06]",F60,-16.3,
+"CASSCF (16,14), BS1 [C06]",F80,-14.0,
+"CASSCF (16,14), BS1 [C06]",F100,0.0,
+"DMRG-CI (28,32), large ANO, orbitals not optimised [Y10-CT]",F00,-12.8,
+"DMRG-CI (28,32), large ANO, orbitals not optimised [Y10-CT]",F20,-20.9,
+"DMRG-CI (28,32), large ANO, orbitals not optimised [Y10-CT]",F40,-21.5,
+"DMRG-CI (28,32), large ANO, orbitals not optimised [Y10-CT]",F60,-16.7,
+"DMRG-CI (28,32), large ANO, orbitals not optimised [Y10-CT]",F80,-10.0,
+"DMRG-CI (28,32), large ANO, orbitals not optimised [Y10-CT]",F100,0.0,
