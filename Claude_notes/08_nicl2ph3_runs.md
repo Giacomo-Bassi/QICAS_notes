@@ -1,5 +1,7 @@
 # NiCl2(PH3)2 planar -> tetrahedral scan
 
+> Lines marked **[cluster]** refer to the HPC cluster (Slurm, its file system and paths); see the legend in [README](README.md#cluster-label). On other machines (Windows included) those paths, scripts and queues do not exist.
+
 Neutral Ni(II) d8, 98 e. 10 geometries in `Implementation_data/NiCl2PH3/NiCl2PH3_2_scan/`
 (`gen.py`): Cl-Ni-Cl = P-Ni-P closed together 180 -> 108 deg in 8 deg steps, bond
 lengths interpolated, C2v throughout (C2 along z; Cl in xz, P in yz).
@@ -15,7 +17,7 @@ lengths interpolated, C2v throughout (C2 along z; Cl in xz, P in yz).
 | `232641_0-9` | (16e,13o) singlet CASCI + CASSCF, **no symmetry** (`Inactive 41`, `Ras2 13`) | VDZP | done 2026-11-06 |
 | `232642_0-9` | (16e,13o) triplet (one root, any spatial symmetry) CASCI + CASSCF, **no symmetry** | VDZP | done 2026-11-06 |
 
-Inputs from `py4qiqas/make_nicl2_base_inputs.py`, job list `prep_dir/joblist_16e13o_base.txt`.
+**[cluster]** Inputs from `py4qiqas/make_nicl2_base_inputs.py`, job list `prep_dir/joblist_16e13o_base.txt`.
 
 ### Archive (2026-11-06)
 
@@ -51,7 +53,7 @@ Same layout as CopperOx, filed by `py4qiqas/sort_results.sh Implementation_data/
    the 116° value is plausible but unconfirmed. Fix before using: start
    124°–108° from the converged 132° CASSCF orbitals (or impose the 20 12 5 12
    SCF occupation), and the triplet is still the missing physics there.
-5. **Cost**: 2–4 min a point, CASSCF is ≥ 85 % of it at 2–5 s per macro-iteration.
+5. **[cluster]** **Cost**: 2–4 min a point, CASSCF is ≥ 85 % of it at 2–5 s per macro-iteration.
    180° (21 min, 35 s/it) and 164° (10 min, 13 s/it) are node noise -- same
    iteration counts, slower iterations.
 
@@ -87,7 +89,7 @@ SCF order, the window therefore holds mostly ligand orbitals: the CASCI is a
 CASSCF for a collapsed or wrong space (findings §20) before using it as a baseline.
 The orbital analysis is from the VTZP probe; the baseline runs use VDZP.
 
-Triplet (2026-11-06, `232631`): inputs `prep_dir/*_16e13o_trip.inp` from
+**[cluster]** Triplet (2026-11-06, `232631`): inputs `prep_dir/*_16e13o_trip.inp` from
 `make_nicl2_base_inputs.py --triplet`, FAMILY=16e13o_trip. Same RHF singlet SCF and
 window as the singlet, so singlet and triplet share orbitals; that also means the
 SCF occupation flip at 124° (above) hits the triplet too. All four symmetries run
@@ -170,14 +172,14 @@ Inputs from `py4qiqas/make_nicl2_followup_inputs.py`.
 | `232686` | C1 singlet **scan-following**: one job runs 180° -> 108°; each CASSCF starts from the previous point's converged CASSCF | `16e13oF` |
 | `232687` | the same chain for the C1 triplet | `16e13oTF` |
 
-The chains run `prep_dir/QICAS.molcas_follow_chain.slurm`, which passes the orbitals
+**[cluster]** The chains run `prep_dir/QICAS.molcas_follow_chain.slurm`, which passes the orbitals
 through `follow_guess/<FAMILY>.guess.h5`. A failed point keeps the last good guess
 (logged in `Slurm_sbatch.log` as `chain ...`). CASSCF `Iterations = 400 100`. The point
 01 CASSCF starts from the SCF, so it should repeat `232643`/`232652` (S 0.00, T 2.10 eV).
 
 ### Archive state (2026-11-06, evening)
 
-Sorted into `casscf_and_ci_runs/ANO-RCC-VDZP/`: `16e13o/{C2v,C1}`, `16e13oT/C1`,
+**[cluster]** Sorted into `casscf_and_ci_runs/ANO-RCC-VDZP/`: `16e13o/{C2v,C1}`, `16e13oT/C1`,
 `16e13oT{A1,B1,A2,B2}/C2v` (8 points each) and `16e13oW/C2v` (9 points; 172°
 `232689` was still running). Every archived folder also holds its
 `no_qicas_scf.h5`. The unconverged C2v triplet runs `232635` (156°) and `232631`
@@ -229,7 +231,7 @@ puts all four triplets and the singlet on one axis, zero = the 16e15o singlet at
 energy and convergence figures of the triplets were removed. The lowest-triplet pick now skips wrong
 solutions (Ni d < 5).
 
-**Status (updated 2026-11-10).** All five chains are complete. S, TA1, TA2 and TB2 have 10/10
+**[cluster]** **Status (updated 2026-11-10).** All five chains are complete. S, TA1, TA2 and TB2 have 10/10
 points, and TB1 has 8/10 (172° and 156° are missing). At 172° the TB1 CASSCF did not converge in
 200 macro-iterations (4 h 13 min, `_RC_NOT_CONVERGED_`, no casSCF.h5), so 164° started from the 180°
 orbitals (51 iterations). **156° was lost to us, not to the job.** The 2026-11-10 archive pass
@@ -331,7 +333,7 @@ The zero is the C1 singlet at 180°. Energies are in eV.
 
 ### Archive state (2026-11-10)
 
-`sort_results.sh Implementation_data/NiCl2PH3` filed 52 new runs into
+**[cluster]** `sort_results.sh Implementation_data/NiCl2PH3` filed 52 new runs into
 `casscf_and_ci_runs/ANO-RCC-VDZP/`: `16e15oF`, `16e15oTA1F`, `16e15oTA2F`, `16e15oTB2F` (10 each),
 `16e15oTB1F` (180°, 164°), all `C2v`, and `16e13oTSB2/C1` (10). The B1-seeded `16e13oTS` folders
 were already in the archive. The sorter warns "no RASSCF block in the log wrote
@@ -346,7 +348,7 @@ regenerated from the archive.
 
 ### Archive state (2026-11-10, later)
 
-TB1 points 148°-108° (`233308`, finished 03:22) were filed by `sort_results.sh` into
+**[cluster]** TB1 points 148°-108° (`233308`, finished 03:22) were filed by `sort_results.sh` into
 `16e15oTB1F/C2v/` (8 points now). `no_qicas_scf.h5` was copied by hand. All files were checked
 against the loose folders (non-h5 byte for byte; for h5, every dataset except `CI_VECTORS`). The
 loose folders and the job's molcas scratch (1.6 GB) were then deleted. The `Ni15_*_fwd.slurm{out,err}`
@@ -374,7 +376,7 @@ Ni 4s near 58.
 
 ## (24e,18o) C1 baselines (submitted 2026-11-10, `234732` singlet, `234733` triplet)
 
-Aim: the chemically motivated large space, Ni 3d (5) + 3d' (5) + the 8 ligand donor
+**[cluster]** Aim: the chemically motivated large space, Ni 3d (5) + 3d' (5) + the 8 ligand donor
 orbitals (2 P lone pairs, 6 Cl 3p) with d8 + 16 ligand electrons, large enough that
 CASSCF is expensive (singlet ~3.4e8 determinants, 200x the (16e,13o)).
 Inputs `make_nicl2_base_inputs.py --nosym [--triplet] --space 24e18o`, families
@@ -402,11 +404,11 @@ estimate above was 4x too optimistic.
   composition was never checked**, so the "check before use" warning above still applies. The h5 and
   log files are in `NiCl2PH3_06_ang140_24e18o_base_nosym_234739/` and `…_10_ang108_…_234732/`.
   No `*.chkpfiles/` were kept.
-- **Cancelled 2026-11-16 16:35, before the wall time:** the other 8 singlets (4d18h-4d23h in, all
+- **[cluster]** **Cancelled 2026-11-16 16:35, before the wall time:** the other 8 singlets (4d18h-4d23h in, all
   still inside the CASSCF and due to hit 4-23:55 within 1-6 h) and all 10 triplets (`234733_0-6`
   running up to 4d19h, `_7-9` never started). The triplets were slower still: their scratch was
   32-48 GB against 15-23 GB for the singlets.
-- **Deleted:** the scratch of all 18 unfinished tasks (~406 GB, including their partly optimised
+- **[cluster]** **Deleted:** the scratch of all 18 unfinished tasks (~406 GB, including their partly optimised
   orbitals) and their `.slurmout`/`.slurmerr`. Nothing of them is left to restart from. The inputs
   stay in `prep_dir/` (family `24e18o_*_nosym`).
 - **What would be needed to retry:** a cheaper route to the same space, e.g. QICAS orbitals into a
@@ -415,18 +417,18 @@ estimate above was 4x too optimistic.
 
 ### TB1 gap fill (submitted 2026-11-10: `234771` = 172°, `234772` = 156°)
 
-These fill the two missing points of the 16e15oTB1F chain. Each is a one-point chain
+**[cluster]** These fill the two missing points of the 16e15oTB1F chain. Each is a one-point chain
 (`QICAS.molcas_follow_chain.slurm`, families `16e15o_TB1_fill172` / `16e15o_TB1_fill156`) seeded
 (`SEED=`) with the archived CASSCF of the previous point: 180° for 172°, 164° for 156°.
 The inputs are `prep_dir/NiCl2PH3_0{2,4}_ang*_16e15o_TB1_fill.inp`, copies of the `_fwd` inputs with
 only the guess path changed. Their h5 tag stays `16e15oTB1F`, so they sort into the same series, and
 `nicl2_c2v_dcheck.py` reads `_fill_` runs as series `16e15o_TB1`.
-- **156°:** rerun unchanged. Its first attempt was lost to the deleted scratch, not to the calculation.
+- **[cluster]** **156°:** rerun unchanged. Its first attempt was lost to the deleted scratch, not to the calculation.
 - **172°:** gets **`LEVShft = 1.0`** (default 0.5). In `233308` the CASSCF did not converge slowly. It
   locked into a 3-cycle (E = −3127.8279 / −3127.8292 / −3127.8305 Eh, about 0.96 eV on the 16e15o zero)
   from iteration ~30 to 200. The same input from the same orbitals would repeat that cycle.
 
-**Outcome (2026-11-17): both fills failed in ~1 min and produced nothing.** The home filesystem
+**[cluster]** **Outcome (2026-11-17): both fills failed in ~1 min and produced nothing.** The home filesystem
 was over quota on 2026-11-11 ("Disk quota exceeded" in `Ni15_TB1_fill{172,156}.slurmerr`): the
 seed copy into `follow_guess/` and every result copy wrote 0-byte files, molcas never got a guess,
 and the chain logged both points FAILED. No scratch is left. **16e15oTB1F is still 8/10**; the
@@ -436,7 +438,7 @@ checking the quota; the 0-byte `follow_guess/16e15o_TB1_fill*.guess.h5` are over
 
 ## (24e,18o) C1 singlets: sorted and analysed (2026-11-17)
 
-`234732_5` (140°, run dir `_234739`) and `234732_9` (108°) are filed by `sort_results.sh` into
+**[cluster]** `234732_5` (140°, run dir `_234739`) and `234732_9` (108°) are filed by `sort_results.sh` into
 `casscf_and_ci_runs/ANO-RCC-VDZP/24e18o/C1/` (CI_VECTORS stripped, 0.56 GB each freed),
 `no_qicas_scf.h5` copied by hand. Archive checked against the loose folders (non-h5 byte for byte,
 h5 every dataset except `CI_VECTORS`). Analysis in `analysis/ANO-RCC-VDZP/C1/24e18o/`:
@@ -466,11 +468,11 @@ occupations, and Molcas wraps after 10. Every C1 run with > 10 active orbitals h
 regenerated; only those four columns changed (energies, Ni d, timings unchanged). C2v windows have
 ≤ 7 per irrep and were not affected.
 
-Archive state (2026-11-17): after the check above passed, the two loose 24e18o run folders, the two
+**[cluster]** Archive state (2026-11-17): after the check above passed, the two loose 24e18o run folders, the two
 empty TB1 fill folders and the 0-byte `follow_guess/16e15o_TB1_fill*.guess.h5` were deleted. The
 `.slurmout`/`.slurmerr` files stay loose in the project folder.
 
-**(24e,18o) C1 scan closed (2026-11-17).** The 18 missing points were the long-runners: all were
+**[cluster]** **(24e,18o) C1 scan closed (2026-11-17).** The 18 missing points were the long-runners: all were
 past 4 days when cancelled on 2026-11-16 (singlets 4d18h-4d23h, triplets up to 4d19h, `234733_7-9`
 never started). None reached the 4-23:55 limit. The two that finished are wrong solutions (above),
 so the full scan is aborted for good: nothing in `squeue`, no scratch left, and

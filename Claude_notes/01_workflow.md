@@ -1,6 +1,8 @@
 # The QICAS workflow
 
-Code: `OpenMolcas-QICAS_dev` at `~/code/OpenMolcas-QICAS_dev/build` (a private
+> Lines marked **[cluster]** refer to the HPC cluster (Slurm, its file system and paths); see the legend in [README](README.md#cluster-label). On other machines (Windows included) those paths, scripts and queues do not exist.
+
+**[cluster]** Code: `OpenMolcas-QICAS_dev` at `~/code/OpenMolcas-QICAS_dev/build` (a private
 `&QICAS` module added to OpenMolcas). Driver: `Slurm_sbatch.log` records every
 submission; inputs are kept in `<system>/prep_dir/`, geometries in
 `<system>/template_files/geoms/`.

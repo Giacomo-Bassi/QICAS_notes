@@ -1,6 +1,8 @@
 # Latest change to the QICAS source
 
-*2026-11-02. Working tree of `~/code/OpenMolcas-QICAS_dev`, on top of commit
+> Lines marked **[cluster]** refer to the HPC cluster (Slurm, its file system and paths); see the legend in [README](../README.md#cluster-label). On other machines (Windows included) those paths, scripts and queues do not exist.
+
+**[cluster]** *2026-11-02. Working tree of `~/code/OpenMolcas-QICAS_dev`, on top of commit
 `71d98c925c` ("Point group symmetry implemented…"). **Not committed and not
 rebuilt yet.** The two deletions (§4) are staged with `git rm`; everything else
 is unstaged. All 25 Fortran files of `src/qicas` compile to object files with
@@ -142,7 +144,7 @@ set both.
 **Effect:** none on production results. All 1361 QICAS logs under
 `Implementation_data/` show `INITord` = `ITMOde` = `HYBR`.
 
-**Breaks one template.** `Implementation_data/{O2,CopperOx}/prep_dir/test.inp`
+**[cluster]** **Breaks one template.** `Implementation_data/{O2,CopperOx}/prep_dir/test.inp`
 still sets `ITMO` to `AASS` (line 64). With the new build a run from either
 template stops with "Unknown ordering mode". Change it to `HYBR` (what
 production used) or `NONE`. Not edited here, because `Implementation_data/` is
@@ -152,7 +154,7 @@ read-only.
 
 * Rebuild (`make` in `build/`) when no production job is using the binary,
   then commit. The rebuild also drops `qicas_ms_transform.cpp` from the link.
-* Fix the `ITMO AASS` line in the two `prep_dir/test.inp` templates (§5).
+* **[cluster]** Fix the `ITMO AASS` line in the two `prep_dir/test.inp` templates (§5).
 * ~~Paper, Figs. 2–3: AASS~~ **done 2026-11-02.** Fig. 2: `extend_active_space`
   is gone from the initial-reordering box; the `INITord` key lists
   NONE/ENTROPY/HYBR, without the AASS line; the shortcuts are `EREO`, `HYBR`.

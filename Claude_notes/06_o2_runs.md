@@ -1,5 +1,7 @@
 # O2 bond-stretch scan
 
+> Lines marked **[cluster]** refer to the HPC cluster (Slurm, its file system and paths); see the legend in [README](README.md#cluster-label). On other machines (Windows included) those paths, scripts and queues do not exist.
+
 Second system, started 2026-09-16: QICAS along the O–O distance of O2, singlet
 and triplet, 30 geometries each. The point is a small, cheap system with a real
 bond-breaking coordinate, where the target only has to be the valence space and
@@ -10,7 +12,8 @@ The earlier O2 runs (`O2_qicas_triplet_218148`, `O2_qicas_triplet_noSym_218130`,
 file layout; nothing here builds on them.
 
 Last updated 2026-12-09 (inventory of `Implementation_data_27Nov2026` and
-`_08Dec2026`; item 10, iterscans, qicasorb).
+`_08Dec2026`; item 18, iterscans, qicasorb), merged on 2026-12-11 with the
+notes kept on the cluster (last updated there 2026-12-08).
 
 ## Scans
 
@@ -34,18 +37,18 @@ A **scan** is one target space at one reference bond dimension m and one DMRG
 | `scan_12e8o_ref12e32o_m8_tol1e-4` | (12e,8o) | 8 | 1e-4 | 242227–242446 | 242228–242500 | 2026-11-25 |
 | `scan_12e8o_ref12e32o_m4` | (12e,8o) | **4** | 1e-8 | 242229–242513 | 242230–242514 | 2026-11-25 |
 | `scan_12e8o_ref12e32o_m4_tol1e-4` | (12e,8o) | 4 | 1e-4 | 242231–242503 | 242232–242504 | 2026-11-25 |
-| `scan_8e6o_ref12e32o_m32` | (8e,6o) | 32 | 1e-8 | 249726–249765 | 249727–249791 | 2026-12-08; **only in `Implementation_data_08Dec2026`** |
+| `scan_8e6o_ref12e32o_m32` | (8e,6o) | 32 | 1e-8 | 249726, 249728–249765 | 249727, 249742–249791 | 2026-12-08; sorted the same day (item 15) |
 
 **Where the scans are.** Every row through `ref12e32o_m4_tol1e-4` is in
 `Implementation_data_27Nov2026/O2/`. `Implementation_data_08Dec2026/O2/` holds
-only the new `scan_8e6o_ref12e32o_m32`, the two `qicasorb_dmrgCI_*` folders
+| `scan_8e6o_ref12e32o_m32` | (8e,6o) | 32 | 1e-8 | 249726, 249728–249765 | 249727, 249742–249791 | 2026-12-08; sorted the same day (item 15) |
 (below), and copies of the m32 (12e,8o) scan and two iterscans. **Renamed:**
 `scan_12e8o_ref12e32o_m32` is now
 `scan_12e8o_ref12e32o_m32_BESTQICASvsCASSCF_DMRGmuchlower` in both snapshots, and
 `iterscan_triplet_12075` is now `iterscan_triplet_12075_BESTQICASvsCASSCF_DMRGmuchlower`
 (its analysis folder kept the old name). Six scans have their own
 `casscf_casci/`: `scan_8e6o_ref12e32o_m16`, the m32 (12e,8o) scan and the four
-2026-11-25 scans. The others, including the new `scan_8e6o_ref12e32o_m32`,
+| `scan_8e6o_ref12e32o_m32` | (8e,6o) | 32 | 1e-8 | 249726, 249728–249765 | 249727, 249742–249791 | 2026-12-08; sorted the same day (item 15) |
 borrow the baseline as described below.
 The four 2026-11-25 scans ran as one interleaved set of arrays, so their job
 numbers overlap.
@@ -91,7 +94,7 @@ Implementation_data/O2/
   `casscf_and_ci_runs/`, `05_tooling.md`): O2 has one basis and one symmetry, and
   the scan is the unit every O2 figure is drawn for.
 
-**New runs land flat in `O2/`** (`run_calc_slurm` writes
+**[cluster]** **New runs land flat in `O2/`** (`run_calc_slurm` writes
 `O2/<template>_<tag>_<jobid>/`). Sort them with `py4qiqas/o2_sort_runs.py`: it
 does a dry run unless you pass `--apply`, reads the scan from each log, and
 skips a run whose log is not closed yet. Then re-run the analysis
@@ -99,7 +102,7 @@ skips a run whose log is not closed yet. Then re-run the analysis
 
 ## Geometries
 
-`prep_dir/geom_trajectories/O2_<r·10⁴>.xyz`, O at the origin, second O on z;
+**[cluster]** `prep_dir/geom_trajectories/O2_<r·10⁴>.xyz`, O at the origin, second O on z;
 `O2_12075` = 1.2075 Å. `sampling.md` there asks for ~55 points; the scan uses
 30, keeping its regions with a coarser step:
 
@@ -111,28 +114,31 @@ skips a run whose log is not closed yet. Then re-run the analysis
 | 19–23 | intermediate | 2.20 2.40 2.60 2.80 3.00 |
 | 24–29 | long range | 3.25 3.50 3.75 4.00 4.50 5.00 |
 
-The array index maps to these in order; the table is also in the slurm header.
+**[cluster]** The array index maps to these in order; the table is also in the slurm header.
 
 ## Inputs and submission
 
-`prep_dir/O2_qicas_singlet.inp` and `O2_qicas_triplet.inp` are the templates,
+**[cluster]** *This whole section is about the HPC cluster (Slurm jobs, memory, scratch, files there).*
+
+**[cluster]** `prep_dir/O2_qicas_singlet.inp` and `O2_qicas_triplet.inp` are the templates,
 identical except `Spin`. They carry a placeholder, not a geometry:
 
 ```
 >> COPY …/prep_dir/geom_trajectories/O2_XXXXX.xyz $CurrDir/O2_current.xyz
 ```
 
-Each array task `sed`s `O2_XXXXX` → `O2_<tag>` into
+**[cluster]** Each array task `sed`s `O2_XXXXX` → `O2_<tag>` into
 `prep_dir/<template>_<tag>.inp` and hands that to `run_calc_slurm`; it aborts,
 writing to `O2/Slurm_sbatch.log`, if the xyz file or the placeholder is missing.
 `QICAS.molcas_O2geom_array.slurm` defaults to the singlet template,
 `QICAS.molcas_O2_Tgeom_array.slurm` to the triplet, and
-`QICAS.molcas_O2geom_array_HM.slurm` is the `httc_high_mem` variant; another
+`QICAS.molcas_O2geom_array_HM.slurm` is the `httc_high_mem` variant; `QICAS.molcas_O2_Tgeom_array_serial.slurm` (2026-11-24) is the triplet script on the
+`serial` cluster (`serial_std`, 20 GB, no QOS), for when `httc` is full (first use did not start: see the 1e-2 scan below); another
 template goes in with `sbatch --export=ALL,INP_TPL=<name> …`. Jobs run on the
 **`httc` cluster**: `squeue` without `--clusters=httc` (or `all`) shows nothing.
 Slurm output goes to `O2/O2_geom_qicas_%A_%a.slurm{out,err}`.
 
-**The templates are edited in place between scans**, so `prep_dir/` only shows
+**[cluster]** **The templates are edited in place between scans**, so `prep_dir/` only shows
 the latest scan's settings. What a finished run actually ran is in its log.
 
 Workflow of the current templates ((12e,8o) target):
@@ -152,7 +158,7 @@ The (8e,6o) scan used `Inactive = 4`, `Nactel = 8`, `Ras2 = 6` and
 
 ### History: the 2026-09-16 inputs (fixed 2026-09-17)
 
-The first arrays (`221688`, `221690`) ran the baseline CASCI as O2⁴⁺
+**[cluster]** The first arrays (`221688`, `221690`) ran the baseline CASCI as O2⁴⁺
 (`Inactive = 2` + `Nactel = 8`) and the DMRG reference as O2²⁺ (`Inactive = 2` +
 `Nactel = 10`), copied the baselines to the names the QICAS steps later
 overwrote, and sent all 60 tasks' output to one `~/O2_geom_qicas.slurmout`. All
@@ -240,7 +246,241 @@ Numbers live in `scan_*/analysis/o2_scan.csv` and
    * All 60 baselines matched `scan_12e8o_ref12e32o_m32` to 1e-7 Eh and were dropped (the
      baselines do not involve the reference).
 
-10. **The scans of 2026-11-24/25 and 2026-12-08** (read 2026-12-09 from each
+10. **[cluster]** **`scan_12e8o_ref12e26o_m8_tol1e-4`, triplet only (sorted 2026-11-24 16:40). The singlet
+    array `241862` was cancelled before any task started, so this scan stays triplet-only.** Its
+    scratch (2.2 GB) and slurm output were deleted after the logs were byte-checked. Each run takes 1.5–2.6 min. The DMRG reference stops after 1–4 sweeps, below the
+    cap of 5. Against `scan_12e8o_ref12e32o_m8` (m = 8, 1e-8, (12e,32o)):
+    * CASSCF on QICAS orbitals: the baseline except at 1.00, 1.05 and 1.15 Å (+0.74, +0.86,
+      +1.15 eV). m = 8 at 1e-8 also lost three points (0.95, 1.15, 1.2075 Å), but a different set.
+      The QICAS minimiser hit the 1000-step cap at 1.10 Å (`241912`); its CASSCF is still fine.
+    * CASCI on QICAS orbitals − CASSCF: median 0.71 eV, against 0.28 (m = 8, 1e-8) and 0.19
+      (m = 32). The worst stretch is 0.90–1.2075 Å, at 1.1–2.0 eV. Beyond 1.8 Å it is a flat
+      0.62–0.88 eV, about 0.3 eV worse than m = 8 at 1e-8.
+    * No spike: the maximum is 2.0 eV (m = 8 at 1e-8: 8.8 eV at 1.60 Å; (16e,32o) 1e-1: 11 eV
+      at 1.50 Å).
+    * Overall quality is that of the (16e,32o) 1e-1 scan (median 0.68 eV), at a third of its cost.
+      Three things changed at once (reference size, threshold, sweep cap), so this does not say
+      which one costs the accuracy.
+
+**[cluster]** **Submitted 2026-11-24, split three ways: tasks 0–9 on `httc_std` (`241960`), 10–14 on `httc_std` (`241970`; first on `httc_high_mem` as `241939`, never started, cancelled), 15–29 on `httc_std` (`241945`, QOS `httc_light`).** Tasks 0–9 went to the `serial` cluster first (`5752193`), sat 25 min unstarted with nothing ahead of it (QOS `cm4_serial`, `cpu=192` cap, probably full) and were cancelled and moved back. Settings: triplet only, same as item 10 but `conv_thresh = 1e-2`
+((12e,26o) reference, m = 8, `nsweeps = 5`). It will be filed as `scan_12e8o_ref12e26o_m8_tol1e-2`.
+Against item 10 only the threshold changes. The singlet template is still at 1e-4.
+
+11. **`scan_12e8o_ref12e26o_m8_tol1e-2`, triplet only (sorted 2026-11-24 evening): at m = 8 on
+    (12e,26o), 1e-2 and 1e-4 give the same answer wherever the two DMRG runs stop at the same
+    sweep. Where 1e-4 sweeps on, 1e-2 is worse.** Only the threshold differs from item 10.
+    * Sweeps 1–4, median 1 (1e-4: median 2). At 24 of 30 geometries the reference energy equals
+      the 1e-4 one to < 0.012 eV, and so do the CASSCF and the CASCI on QICAS orbitals (within
+      0.02 eV beyond 1.8 Å).
+    * At the other six (0.95, 1.00, 1.10, 1.30, 1.35, 1.50 Å), 1e-2 stops one sweep earlier and the
+      reference sits 0.12–2.0 eV higher. The CASCI on QICAS orbitals is then up to 1.8 eV worse
+      (1.00 Å: 2.12 against 0.36 eV), and **triplet 1.50 Å is a 10.8 eV spike again**: the same point
+      as the (16e,32o) 1e-1 scan (item 9), absent at 1e-4.
+    * CASSCF on QICAS orbitals: lost at 1.05, 1.10 and 1.15 Å (+0.86, +1.00, +1.15 eV); 1e-4 lost
+      1.00, 1.05 and 1.15 Å instead. Two QICAS runs hit the 1000-step cap (1.25 Å `241969`, 1.50 Å
+      `241974`).
+    * CASCI on QICAS orbitals − CASSCF: median 0.74 eV (1e-4: 0.71; m = 8 1e-8 (12e,32o): 0.28;
+      m = 32: 0.19).
+    * **[cluster]** No time saved: median 2.2 min a run against 1.4 min at 1e-4. It ran on `httc_std` rather
+      than `httc_high_mem`, so the difference is the node, not the threshold.
+    * **[cluster]** Ran as `241945` (15–29), `241960` (0–9) and `241970` (10–14), all on `httc_std`. The scratch
+      (2.1 GB) and slurm output were deleted after the logs were byte-checked.
+    * `o2_cas_spaces.py` was not rerun: with two triplet-only scans it would keep only the triplet
+      and drop every singlet from the cross-scan figure.
+
+**[cluster]** **Ran 2026-11-24 18:05–21:10, all on `httc_std` (results: item 12):** singlet and triplet at **m = 16 and m = 32**, same
+`conv_thresh = 1e-2`, (12e,26o) reference and `nsweeps = 5` as item 11. Arrays: singlet m16 `241975`, triplet
+m16 `241976`, singlet m32 `241977`, triplet m32 `241978`. They will be filed as
+`scan_12e8o_ref12e26o_m16_tol1e-2` and `…_m32_tol1e-2`.
+
+**[cluster]** **Two scans side by side need their own templates and job names.** Each task `sed`s its template only
+when it starts, and `run_calc_slurm` copies all of `prep_dir/` into scratch. So one template edited
+between scans would change the pending tasks of the first scan, and two runs of one geometry would
+write the same `prep_dir/<job>.inp`. The templates are therefore `O2_qicas_<spin>_m16.inp` /
+`_m32.inp`, submitted with `--export=ALL,INP_TPL=O2_qicas_<spin>_m16`. Runs are named
+`O2_qicas_<spin>_m16_<geom>_<jobid>`. `o2_layout.RUN` (and `o2_plots`) accept that optional
+label, which must start with a letter, since 2026-11-24. The scan is still read from the log; the
+label only keeps names apart.
+
+12. **m = 8 → 16 → 32 on the (12e,26o) reference, `conv_thresh = 1e-2`, `nsweeps = 5`
+    (`scan_12e8o_ref12e26o_m{16,32}_tol1e-2`, both spins; m = 8 triplet only, item 11): more m
+    helps near equilibrium, but even m = 32 on (12e,26o) is about twice as far off as m = 32 on
+    (12e,32o) at the same threshold. Beyond ~3 Å m = 16 and m = 32 agree, so there the six dropped
+    virtuals, not m, set the error.**
+
+    CASCI on QICAS orbitals − CASSCF, eV (median / 90th percentile / max):
+
+    | reference, m, tol | singlet | triplet | CASSCF lost (> 0.1 eV) | median min/run |
+    |---|---|---|---|---|
+    | (12e,26o), m 8, 1e-2 | — | 0.74 / 1.99 / 10.8 | T 1.05, 1.10, 1.15 | 2.2 |
+    | (12e,26o), m 16, 1e-2 | 0.49 / 0.80 / 1.0 | 0.66 / 1.13 / 2.6 | T 1.20 | 2.5–2.6 |
+    | (12e,26o), m 32, 1e-2 | 0.37 / 0.70 / 0.80 | 0.43 / 0.75 / 1.06 | none | 3.1–3.2 |
+    | (12e,32o), m 32, 1e-2 | 0.17 / 0.22 / 0.23 | 0.29 / 0.46 / 0.59 | none | 4.0–5.2 |
+    | (12e,32o), m 32, 1e-8 | 0.15 / 0.23 / 0.24 | 0.19 / 0.22 / 0.25 | none | 15–16 |
+
+    * The 5-sweep cap hardly matters at 1e-2: the DMRG stops after a median 1–2 sweeps (26o) and 3
+      sweeps (32o, uncapped) anyway.
+    * Singlet: (12e,26o) m = 32 matches (12e,32o) only around equilibrium (0.18 against 0.05 eV at
+      1.1–1.6 Å). From 3.0 Å on it is a flat 0.47–0.71 eV, identical to m = 16 at the same points, against
+      0.18–0.23 for (12e,32o). The triplet behaves the same way: 0.48–0.79 eV beyond 2.2 Å at both m.
+    * m = 32 on (12e,26o) has no lost CASSCF solution and no CASCI spike: the 10.8 eV point at
+      triplet 1.50 Å (m = 8) is 0.35 eV here. m = 16 still loses triplet 1.20 Å (+1.30 eV) and has a
+      2.6 eV CASCI point at triplet 1.10 Å.
+    * The QICAS minimiser hit its 1000-step cap twice in each triplet scan (m 16: 1.00, 1.05 Å;
+      m 32: 0.90, 0.95 Å), never in the singlet ones.
+    * Saving from 32 to 26 orbitals at m = 32, 1e-2: ~4.6 → ~3.2 min a run. That is not worth the
+      error doubling.
+    * **[cluster]** Scratch (9.2 GB) and the 240 slurm files were deleted after all 120 logs were byte-checked.
+      `o2_cas_spaces.py` was not rerun: there are now 9 (space, m, tol, ref) groups, more than its
+      8 colours, and two triplet-only scans would drop every singlet from the figure.
+
+**Open:** where between 1e-2 and 1e-8 the triplet CASCI on QICAS orbitals
+recovers m = 32 quality; 1e-4 or 1e-5 is the obvious next scan.
+
+**[cluster]** **Ran 2026-11-25 13:07–16:35, all on `httc_std` (`QICAS.molcas_O2geom_array.slurm`, both spins), 240/240 "Happy landing", sorted and analysed the same day (results: items 13–14):**
+four scans that repeat `scan_12e8o_ref12e32o_m8` exactly ((12e,32o) reference, `Inactive = 2`,
+`nsweeps = 100000`, triplet final RASSCF with `QUNE`) and change only m and `conv_thresh`. Templates
+`prep_dir/O2_qicas_<spin>_<label>.inp`, written from the `_m16` (12e,26o) templates with Ras2/SOCC/DMRG
+settings put back to the (12e,32o) values; the input echo was diffed against the old m8 log.
+
+| label | m | tol | singlet | triplet | will be filed as |
+|---|---|---|---|---|---|
+| `r32m16` | 16 | 1e-8 | 242225 | 242226 | `scan_12e8o_ref12e32o_m16` |
+| `r32m8t4` | 8 | 1e-4 | 242227 | 242228 | `scan_12e8o_ref12e32o_m8_tol1e-4` |
+| `r32m4` | 4 | 1e-8 | 242229 | 242230 | `scan_12e8o_ref12e32o_m4` |
+| `r32m4t4` | 4 | 1e-4 | 242231 | 242232 | `scan_12e8o_ref12e32o_m4_tol1e-4` |
+
+13. **`scan_12e8o_ref12e32o_m16` (triplet sorted 2026-11-25 15:20, singlet 16:15; 60/60 "Happy landing"). Singlet: median 0.197 eV, max 0.52 eV (2.00 Å), no lost CASSCF.
+    on the (12e,32o) reference at `conv_thresh = 1e-8`, m = 16 already matches m = 32 everywhere except
+    triplet 1.60 Å, which is the item-3 failure again (9.0 eV; m = 8: 8.8 eV).** At 1.60 Å the QICAS
+    CASCI occupations show one orbital at ~0.01 and three at ~1.0. The window QICAS picks is wrong, but
+    CASSCF from it recovers the baseline exactly. Of the three m values, only m = 32 gets this point right.
+
+    Triplet CASCI on QICAS orbitals − CASSCF, eV (median / 90th percentile / max, 30 points):
+
+    | m | median | p90 | max |
+    |---|---|---|---|
+    | 8 | 0.278 | 1.345 | 8.76 (1.60 Å) |
+    | 16 | 0.190 | 0.228 | 8.95 (1.60 Å) |
+    | 32 | 0.190 | 0.212 | 0.234 |
+
+    * The m = 8 spikes at 0.95/1.05/1.15/1.2075 Å (0.8–1.6 eV) are gone at m = 16.
+    * QICAS CASSCF = baseline CASSCF at every point; the baseline energies equal m = 32's to < 1e-7 meV.
+    * QICAS not converged at 0.90 Å (also flagged at m = 8, 0.95 Å). DMRG-CI energy sits 1.0–2.8 eV
+      above m = 32 (m = 8: 2.0–4.1 eV).
+    * **It kept its own `casscf_casci/` baselines**, because the m = 32 scan, which holds the only (12e,8o)
+      baselines, was renamed to `scan_12e8o_ref12e32o_m32_BESTQICASvsCASSCF_DMRGmuchlower`. That name
+      does not match `o2_layout.SCAN`, so `scans()` and `baseline_dir()` no longer see the folder. Scans
+      that borrow its baselines (`…_m8`, `…_m32_tol1e-2`, the (12e,26o) ones) will lose them when
+      re-analysed, and `o2_cas_spaces.py` leaves it out.
+
+14. **m and `conv_thresh` on the (12e,32o) reference (`scan_12e8o_ref12e32o_{m16, m8_tol1e-4, m4, m4_tol1e-4}`,
+    sorted 2026-11-25 16:15–16:40): quality goes m32 ≈ m16 > m8 > m8/1e-4 > m4 > m4/1e-4. Below m = 16
+    the CASCI on QICAS orbitals is systematically worse, not only at isolated geometries. At m = 4 the
+    triplet 1.50 Å spike reappears (11.0 eV at both thresholds), and the CASSCF from QICAS orbitals
+    loses the baseline solution.**
+
+    CASCI on QICAS orbitals − baseline CASSCF, eV, median / p90 / max (30 points per spin):
+
+    | scan | singlet | triplet | QICAS-CASSCF lost (> 0.1 eV) S / T |
+    |---|---|---|---|
+    | m32, 1e-8 | 0.152 / 0.234 / 0.24 | 0.190 / 0.212 / 0.23 | 0 / 0 |
+    | m16, 1e-8 | 0.197 / 0.225 / 0.52 | 0.190 / 0.228 / 8.95 (1.60 Å) | 0 / 0 |
+    | m8, 1e-8 | 0.180 / 0.464 / 0.63 | 0.278 / 1.345 / 8.76 (1.60 Å) | 0 / 1 |
+    | m8, 1e-4 | 0.196 / 0.486 / 0.70 | 0.482 / 1.454 / 1.62 | 0 / 3 (1.00, 1.15, 1.2075) |
+    | m4, 1e-8 | 0.562 / 0.808 / 1.18 | 0.801 / 1.896 / 10.98 (1.50 Å) | 2 / 3 (1.10–1.25) |
+    | m4, 1e-4 | 0.633 / 1.173 / 1.32 | 0.896 / 2.237 / 11.01 (1.50 Å) | 2 / 5 (0.90–1.15) |
+
+    * The threshold costs more at m = 8 than at m = 4. 1e-8 → 1e-4 nearly doubles the triplet median at
+      m = 8 (0.28 → 0.48 eV) but only adds 0.1 eV at m = 4, where m already dominates. At m = 8 the 1e-4 scan
+      trades the 1.60 Å spike for a uniformly bad 0.9–1.2 Å region (0.9–1.6 eV at every point).
+    * At m = 4 the dissociation limit is off too: a flat 0.6 eV (singlet) and 0.7–0.8 eV (triplet) from
+      3 Å on, against 0.2 eV at m ≥ 16. With a reference that poor, QICAS picks a worse window everywhere.
+    * Triplet 1.60 Å fails at m = 8 and m = 16 but not at m = 4 or m = 8/1e-4. Triplet 1.50 Å fails at m = 4
+      (both thresholds), as in the (16e,32o) 1e-1 and (12e,26o) m8 scans. Both are the same kind of
+      failure: a window with an empty orbital and singly occupied ones. They are not monotonic in m.
+    * DMRG-CI energy above m = 32: m16 1.0–2.8, m8 2.0–4.1, m4 2.6–5.5 eV. tol 1e-4 vs 1e-8 changes it by
+      < 0.4 eV at a given m.
+    * QICAS not converged: m16 T 0.90; m8/1e-4 T 0.95, 1.00, 1.10; m4 T 1.15, 1.25, 1.35, 1.50; m4/1e-4 T
+      1.15, 1.2075. Orbital-optimization warnings in the QICAS CASSCF at 4.5–5 Å for both m = 4 scans.
+    * All four scans kept their own baselines (renamed m32 folder, item 13). They equal the m = 32 ones.
+    * `o2_cas_spaces.py` was not rerun: it cannot see the renamed m32 scan.
+
+**[cluster]** **Submitted 2026-12-08: `scan_8e6o_ref12e32o_m16` at m = 32** (singlet array `249726`, triplet `249727`;
+first submitted as `249671`/`249672` with the script defaults, cancelled before starting), 8 CPUs, 20 GB,
+5:55 limit; moved while pending to `httc_high_mem` / QOS `httc_light_hm` (singlet tasks 0–1 had just started on
+`httc_std` / `httc_testing` and stayed there; `httc_std` was full),
+`QICAS.molcas_O2geom_array.slurm`, 30 geometries each). Templates
+`prep_dir/O2_qicas_<spin>_act8r32m32.inp` are the input echo of the m16 scan's 1.2075 Å logs with only
+`max_bond_dimension` 16 → 32: (8e,6o) target (`Inactive = 4`, `INAC = 4`, `ACTO = 6`), (12e,32o) reference,
+`conv_thresh = 1e-8`, `nsweeps = 100000`, and **no `QUNE`** in the triplet final RASSCF, as in the m16 scan
+(the later (12e,8o) templates have it). Runs are named `O2_qicas_<spin>_act8r32m32_<geom>_<jobid>`, to be filed as
+`scan_8e6o_ref12e32o_m32`. Its baselines repeat the m16 scan's (8e,6o) ones.
+
+15. **`scan_8e6o_ref12e32o_m32` (sorted and analysed 2026-12-08; 60/60 "Happy landing"): m = 32 removes
+    the (8e,6o) m = 16 triplet 1.60 Å spike and tightens the tail. The median does not move.**
+    The sorter dropped all 60 baselines, because they equal the m16 scan's. The analysis borrows them from
+    `scan_8e6o_ref12e32o_m16`.
+
+    CASCI on QICAS orbitals − baseline CASSCF, eV, median / p90 / max (30 points per spin):
+
+    | scan | singlet | triplet |
+    |---|---|---|
+    | (8e,6o) m16 | 0.211 / 0.263 / 0.51 (2.00 Å) | 0.195 / 0.268 / 9.00 (1.60 Å) |
+    | (8e,6o) m32 | 0.199 / 0.236 / 0.31 (0.90 Å) | 0.196 / 0.234 / 0.60 (0.90 Å) |
+
+    * Triplet 1.60 Å: 9.0 → 0.11 eV, as with (12e,8o) at m = 32 (item 3). The singlet noise at m = 16
+      (2.0 Å, 3.25 Å) is gone; the singlet values move by < 0.14 eV elsewhere. The one point that got worse is
+      triplet 0.90 Å (+0.38 eV, now 0.60 eV), the worst of either spin.
+    * QICAS converged at every point (m16: not at triplet 0.90 Å). Median 225 QICAS steps (m16: 181).
+    * DMRG-CI reference 0.9–2.8 eV below m = 16 (median 1.5 eV).
+    * **The singlet QICAS-CASSCF lands on a different solution from the baseline at 0.90–1.60 Å and at 2.4 Å.**
+      `o2_scan.py` flags 1.40, 1.50 and 1.60 Å as `lost_base` because the QICAS CASSCF is 55–68 meV
+      *below* the HF-started baseline there. The QICAS solution has the π*² closed-shell shape: natural
+      occupations 1.96–1.62 with a partner at 0.05–0.39, plus two orbitals at ≈ 1.99. The baseline is the
+      open-shell pair (two at 1.0–1.2). Elsewhere in 0.9–1.35 Å the QICAS one is up to 13 meV *above*.
+      At m = 16 the QICAS CASSCF matched the baseline everywhere (|Δ| ≤ 7 meV). No triplet point is affected.
+      So the baseline is not the lowest (8e,6o) singlet CASSCF at 1.4–1.6 Å. This is the same kind of case as
+      item 1's triplet 2.2 Å.
+    * QICAS route (DMRG + QICAS + 2 RASSCF) wall time: median 16 min, max 65 min (m16: 9.7 / 41).
+    * **[cluster]** `o2_cas_spaces.py` was not rerun (items 13–14). `o2_window_gaps.py` was not run, and now cannot be:
+      the scratch (49 GB, 60 folders) was deleted on 2026-12-08, after all 120 archived logs were byte-checked
+      against it. The slurm files had been deleted before that.
+
+16. **[cluster]** **Mutual information after QICAS for `scan_8e6o_ref12e32o_m32`, triplet 1.2075 Å (started 2026-12-08).**
+    This repeats the (12e,8o) m32 point (`qicasorb_dmrgCI_m32`, job 249739_37). "Before" is the scan's reference MPS,
+    measured into `analysis/mutinf/O2_qicas_triplet_act8r32m32_12075_249769.before.h5` (Σs1 = 1.737, ΣI = 0.661).
+    "After" is a (12e,32o) DMRG-CI on the QICAS orbitals, in `O2/qicasorb_dmrgCI_m32_8e6o/`, job 249842_37
+    (`QOdmrgCI_array_HM.slurm`, httc_high_mem / httc_testing_hm). Inputs exist for all 60 points.
+    * **(8e,6o) site layout differs from (12e,8o).** The QICAS file has `NINACTOR = 2`: in the 32 sites,
+      orbitals 3–4 are QICAS inactives and the 6-orbital window is sites 2–7 (orbitals 5–10). For (12e,8o),
+      `NINACTOR = 0` and the window is sites 0–7. `o2_make_qicasorb_dmrgci.py` (SOCC),
+      `o2_entanglement_diagram.py` and `o2_entanglement_proposals.py` now read `NINACTOR`/`NACTOR` from the
+      `.qicas.h5`. Triplet SOCC = `22u222u0…`.
+    * The run names carry a tag (`act8r32m32`), so the scripts take spin = field 2 and geom = second-to-last.
+    * `o2_mutinf.py plot` still assumes the 8-site window and `r_of` = field 3. It was not used here.
+
+17. **[cluster]** **Iteration scan for `scan_8e6o_ref12e32o_m32`, triplet 1.2075 Å: inputs written 2026-12-08, not submitted.**
+    It repeats `iterscan_triplet_12075` (the (12e,8o) m32 one, now `iterscan_triplet_12075_BESTQICASvsCASSCF_DMRGmuchlower`)
+    for the (8e,6o) target. It was made with
+    `o2_make_iterscan.py --spin triplet --geom 12075 --target 8e6o --iters 1-30,32-60:2,65-120:5`
+    (m = 32, `conv_thresh = 1e-8`), which gives scan `triplet_12075_8e6o`, 57 iteration inputs plus the ref job, in
+    `prep_dir/iterscan_triplet_12075_8e6o/`. The reference RDMs go to `O2/iterscan_triplet_12075_8e6o/ref/`.
+    * The ITER list goes to 120, not 100, because QICAS at this point (249769) took 119 steps (FQI flat after ~85).
+    * `QUNE` was deleted by hand from the ref input's final RASSCF, to match the scan (item 14). The iterations run no CASSCF.
+    * **[cluster]** The reference DMRG is rerun: the scan's `results_state.0.h5` was not archived, and its scratch is gone.
+    * There is an older `iterscan_triplet_12075_8e6o` (Sep 2026, ref 223132, pre-2026-11-02 code) in the off-home
+      archive (`09_data_archive_2026-11-27.md`). It has the same name, so keep the two apart when filing.
+    * **[cluster]** Submit: `bash prep_dir/iter_scan.sh triplet_12075_8e6o` (the ref job, then the array of 57 with `afterok`).
+    * **[cluster]** **Done 2026-12-08 10:36.** 249842_37 took 12 min in Slurm (Molcas wall 551 s, 48 sweeps, 19.6 GB). The
+      (12e,8o) point took 1:55 (5967 s, 288 sweeps, about 3 cores used of 16), so that run is the slow one.
+      "After" s1 matches QICAS's `ORBITAL_ENTROPIES_FINAL` to 0.013 (sorted). "Before" matches
+      `ORBITAL_ENTROPIES_INITIAL` to 1e-13.
+    * Before → after: Σs1 1.737 → 1.483, ΣI 0.661 → 0.546. The 6-orbital window holds 41 % → 60 % of ΣI
+      (window–rest 47 % → 29 %), and 61 % → 68 % of Σs1. Before, the 6 largest-s1 SCF orbitals are 5–9 and 17.
+      Orbital 15 (s1 0.13) falls outside them. For comparison, the (12e,8o) window holds 59 % → 67 % of ΣI.
+
+18. **The scans of 2026-11-24/25 and 2026-12-08** (read 2026-12-09 from each
     `o2_scan.csv`; every run ended `_RC_ALL_IS_WELL_`, 60 points unless the table
     says otherwise). The metrics: "sweeps" is the reference DMRG sweep count;
     "SCF lost" lists the points where the CASSCF on QICAS orbitals lands > 50 meV
@@ -283,7 +523,7 @@ Numbers live in `scan_*/analysis/o2_scan.csv` and
 
 ### Iteration scans (2026-09-29/30, `iterscan_*`)
 
-These were never in this file. Each one takes one geometry (r = 1.2075 Å) and one
+**[cluster]** These were never in this file. Each one takes one geometry (r = 1.2075 Å) and one
 reference (`ref/`, a full QICAS run) and re-runs `&QICAS` from the reference RDMs
 (`RDMS =`), capped at N iterations, followed by the CASCI on those orbitals.
 The point is to see how fast the CASCI answer converges with the number of
@@ -307,7 +547,7 @@ series.
 
 ### DMRG-CI on QICAS orbitals in the reference space (2026-12-08, `qicasorb_dmrgCI_*`)
 
-This takes the QICAS orbitals of a finished scan point and runs a **(12e,32o)
+**[cluster]** This takes the QICAS orbitals of a finished scan point and runs a **(12e,32o)
 DMRG-CI, m = 32, tol 1e-8**, on them instead of on the SCF orbitals. The
 question is whether QICAS orbitals also make the *reference* cheaper. The
 inputs (`prep_dir/O2_QOdmrgCI_<spin>_<r>.QIorbs.h5`) point at the m32
@@ -324,7 +564,7 @@ is on disk** in each: `249739` and `249842`.
 At the same m, the reference DMRG on QICAS orbitals is clearly lower. This is
 what the `_DMRGmuchlower` in the renamed folders refers to.
 
-*(History. The triplet half landed and is sorted; the singlet half did not. Results are in item 10.)*
+**[cluster]** *(History. The triplet half landed and is sorted; the singlet half did not. Results are in item 18.)*
 **Submitted 2026-11-24: singlet array `241862` (`httc_std`), triplet array `241863` (`httc_high_mem`):** a **(12e,26o)** reference (`Inactive = 2`,
 `Nactel = 12`, `Ras2 = 26`; SOCC `222222` + 20 × `0` singlet, `22222uu` + 19 × `0` triplet), m = 8,
 `conv_thresh = 1e-4`, **`nsweeps = 5`** (was 100000, i.e. uncapped). The (12e,32o) reference of
@@ -332,6 +572,3 @@ what the `_DMRGmuchlower` in the renamed folders refers to.
 things differ from `scan_12e8o_ref12e32o_m8` (reference size, threshold, sweep cap), so it is not a one-variable
 test. The sorter will file it as `scan_12e8o_ref12e26o_m8_tol1e-4`. The sweep cap is not in the folder
 name, only in the logs.
-
-**Open:** where between 1e-2 and 1e-8 the triplet CASCI on QICAS orbitals
-recovers m = 32 quality; 1e-4 or 1e-5 is the obvious next scan.

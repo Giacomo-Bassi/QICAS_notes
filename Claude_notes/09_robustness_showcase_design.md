@@ -1,5 +1,7 @@
 # Showcase design: QICAS + CASCI is robust to a poorly converged DMRG reference
 
+> Lines marked **[cluster]** refer to the HPC cluster (Slurm, its file system and paths); see the legend in [README](README.md#cluster-label). On other machines (Windows included) those paths, scripts and queues do not exist.
+
 Written 2026-12-09. The model is the paper figure
 `QICAS_implementation_paper/Figures/Cu2O2_F00_D2H_Ref_space_comparison/qicas_energies_8e8o_F00.pdf`:
 reference space × bond dimension on the x axis, energy relative to the plain
@@ -103,14 +105,14 @@ and whether QICAS hit its cap, and wall time per step.
   every cut sits in a ≥ 8.5 eV gap, and the m-ladder at tol 1e-2 already exists.
 * Grid: m ∈ {4, 8, 16, 32, 64} × cap ∈ {1, 2, 4, ∞} × {F00, F100} = **40 runs**,
   plus 2 anchors (m = 128 uncapped).
-* Cost: the 2-RDM needs ~173 GB at any m, so run on `httc_std`/`httc_mid`
+* **[cluster]** Cost: the 2-RDM needs ~173 GB at any m, so run on `httc_std`/`httc_mid`
   (240 GB), one job per node. Wall time is 20–60 min (it does not grow with m).
   About 40 node-h in all.
 * **Why not the (28e,32o) target?** Its post-QICAS step is itself a DMRG that is
   not converged in m (m128 → m256 still moves it 0.6–1.0 eV), and m512 is broken
   (`02_copperox_runs.md`). That would mix two convergence problems. Keep it as a
   one-line addendum: "m16 vs m64 reference → ≤ 0.07 eV".
-* **Why not 56o/60o?** The 60o 2-RDM OOM-killed 20 of 24 jobs, and the 56o
+* **[cluster]** **Why not 56o/60o?** The 60o 2-RDM OOM-killed 20 of 24 jobs, and the 56o
   references at m16/m32 were ~15 eV out (§15, §23).
 
 ### Figures
@@ -144,7 +146,7 @@ and whether QICAS hit its cap, and wall time per step.
 
 ## Practical notes
 
-* **Built 2026-12-09: [`robgrid_kit/`](robgrid_kit/README.md)**. It holds the
+* **[cluster]** **Built 2026-12-09: [`robgrid_kit/`](robgrid_kit/README.md)**. It holds the
   input generator, the job-list array script and the log collector with the
   money plot. Not yet submitted. Its README has the sbatch lines and the open
   risks for the smoke test.

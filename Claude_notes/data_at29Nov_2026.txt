@@ -1,0 +1,285 @@
+Summary folder map
+Folders shown down to depth 3; individual files listed down to depth 2.
+Deeper contents are summarised as (folders, files, size). Full listing: folder_map.txt
+
+Implementation_data_27Nov2026/  (7183 folders, 37933 files, 5.9 GB)
++-- CopperOx/  (1367 folders, 7743 files, 1.0 GB)
+|   +-- Slurm_sbatch.log
+|   +-- analysis/  (18 folders, 172 files, 86.7 MB)
+|   |   +-- [4 files]
+|   |   +-- .cache/  (1 folders, 1 files, 790 B)
+|   |   +-- ANO-RCC-VQZP/  (3 folders, 8 files, 1.0 MB)
+|   |   +-- ANO-RCC-VTZP/  (7 folders, 151 files, 84.2 MB)
+|   |   \-- ANO-RCC_Cu-10s9p8d5f4g_O-8s7p4d3f/  (3 folders, 8 files, 1.0 MB)
+|   +-- casscf_and_ci_runs/  (121 folders, 681 files, 140.4 MB)
+|   |   +-- ANO-RCC-VQZP/  (8 folders, 14 files, 5.0 MB)
+|   |   +-- ANO-RCC-VTZP/  (102 folders, 641 files, 120.9 MB)
+|   |   \-- ANO-RCC_Cu-10s9p8d5f4g_O-8s7p4d3f/  (8 folders, 26 files, 14.5 MB)
+|   +-- Cu2O2_28e32o_F00_56oDS_m64_dmrg512_242184/  (2 folders, 60 files, 1.4 KB)
+|   |   +-- [3 files]
+|   |   \-- Cu2O2_28e32o_F00_56oDS_m64_dmrg512_242184.chkpfiles/  (1 folders, 57 files, 0 B)
+|   +-- Cu2O2_28e32o_F100_56oDS_m64_dmrg512_241940/  (2 folders, 7 files, 1.8 KB)
+|   |   +-- [7 files]
+|   |   \-- Cu2O2_28e32o_F100_56oDS_m64_dmrg512_241940.chkpfiles/  (1 folders, 0 files, 0 B)
+|   +-- Cu2O2_28e32o_F20_56oDS_m64_dmrg512_242690/  (2 folders, 64 files, 1.8 KB)
+|   |   +-- [7 files]
+|   |   \-- Cu2O2_28e32o_F20_56oDS_m64_dmrg512_242690.chkpfiles/  (1 folders, 57 files, 0 B)
+|   +-- Cu2O2_28e32o_F40_56oDS_m64_dmrg512_242705/  (2 folders, 64 files, 1.8 KB)
+|   |   +-- [7 files]
+|   |   \-- Cu2O2_28e32o_F40_56oDS_m64_dmrg512_242705.chkpfiles/  (1 folders, 57 files, 0 B)
+|   +-- Cu2O2_28e32o_F60_56oDS_m64_dmrg512_242789/  (2 folders, 64 files, 1.8 KB)
+|   |   +-- [7 files]
+|   |   \-- Cu2O2_28e32o_F60_56oDS_m64_dmrg512_242789.chkpfiles/  (1 folders, 57 files, 0 B)
+|   +-- Cu2O2_28e32o_F80_56oDS_m64_dmrg512_242794/  (2 folders, 64 files, 1.8 KB)
+|   |   +-- [7 files]
+|   |   \-- Cu2O2_28e32o_F80_56oDS_m64_dmrg512_242794.chkpfiles/  (1 folders, 57 files, 0 B)
+|   +-- instructive_fails/  (2 folders, 2 files, 51.2 KB)
+|   |   +-- Cu2O2_16e14o_F00_cas_DZP_221474/  (0 folders, 1 files, 51 B)
+|   |   \-- Cu2O2_28e32o_F00_cas_221340/  (0 folders, 1 files, 51.2 KB)
+|   +-- prep_dir/  (1 folders, 239 files, 478.0 KB)
+|   |   +-- [234 files]
+|   |   \-- .orig_uncentered/  (0 folders, 5 files, 403 B)
+|   +-- qicas_runs/  (517 folders, 3544 files, 509.1 MB)
+|   |   +-- ANO-RCC-VQZP/  (10 folders, 28 files, 6.8 MB)
+|   |   +-- ANO-RCC-VTZP/  (494 folders, 3488 files, 487.4 MB)
+|   |   \-- ANO-RCC_Cu-10s9p8d5f4g_O-8s7p4d3f/  (10 folders, 28 files, 15.0 MB)
+|   +-- reference_runs/  (682 folders, 2773 files, 308.6 MB)
+|   |   +-- ANO-RCC-VQZP/  (6 folders, 13 files, 2.7 MB)
+|   |   +-- ANO-RCC-VTZP/  (667 folders, 2747 files, 300.3 MB)
+|   |   \-- ANO-RCC_Cu-10s9p8d5f4g_O-8s7p4d3f/  (6 folders, 13 files, 5.6 MB)
+|   \-- template_files/  (1 folders, 8 files, 3.9 KB)
+|       +-- [2 files]
+|       \-- geoms/  (0 folders, 6 files, 1.1 KB)
++-- NiCl2PH3/  (359 folders, 2181 files, 869.1 MB)
+|   +-- Ni15_S_fwd.slurmerr
+|   +-- Ni15_S_fwd.slurmout
+|   +-- Ni15_TA1_fwd.slurmerr
+|   +-- Ni15_TA1_fwd.slurmout
+|   +-- Ni15_TA2_fwd.slurmerr
+|   +-- Ni15_TA2_fwd.slurmout
+|   +-- Ni15_TB1_fill156.slurmerr
+|   +-- Ni15_TB1_fill156.slurmout
+|   +-- Ni15_TB1_fill172.slurmerr
+|   +-- Ni15_TB1_fill172.slurmout
+|   +-- Ni15_TB1_fwd.slurmerr
+|   +-- Ni15_TB1_fwd.slurmout
+|   +-- Ni15_TB2_fwd.slurmerr
+|   +-- Ni15_TB2_fwd.slurmout
+|   +-- Ni_TS_down.slurmerr
+|   +-- Ni_TS_down.slurmout
+|   +-- Ni_TS_up.slurmerr
+|   +-- Ni_TS_up.slurmout
+|   +-- Ni_TSB2_up.slurmerr
+|   +-- Ni_TSB2_up.slurmout
+|   +-- NiC10H10.slurmerr
+|   +-- NiC10H10.slurmout
+|   +-- NiCl2PH3_16e13o_base_0.slurmerr
+|   +-- NiCl2PH3_16e13o_base_0.slurmout
+|   +-- NiCl2PH3_16e13o_base_1.slurmerr
+|   +-- NiCl2PH3_16e13o_base_1.slurmout
+|   +-- NiCl2PH3_16e13o_base_2.slurmerr
+|   +-- NiCl2PH3_16e13o_base_2.slurmout
+|   +-- NiCl2PH3_16e13o_base_3.slurmerr
+|   +-- NiCl2PH3_16e13o_base_3.slurmout
+|   +-- NiCl2PH3_16e13o_base_4.slurmerr
+|   +-- NiCl2PH3_16e13o_base_4.slurmout
+|   +-- NiCl2PH3_16e13o_base_5.slurmerr
+|   +-- NiCl2PH3_16e13o_base_5.slurmout
+|   +-- NiCl2PH3_16e13o_base_6.slurmerr
+|   +-- NiCl2PH3_16e13o_base_6.slurmout
+|   +-- NiCl2PH3_16e13o_base_7.slurmerr
+|   +-- NiCl2PH3_16e13o_base_7.slurmout
+|   +-- NiCl2PH3_16e13o_base_8.slurmerr
+|   +-- NiCl2PH3_16e13o_base_8.slurmout
+|   +-- NiCl2PH3_16e13o_base_9.slurmerr
+|   +-- NiCl2PH3_16e13o_base_9.slurmout
+|   +-- NiCl2PH3_16e13o_base_nosym_0.slurmerr
+|   +-- NiCl2PH3_16e13o_base_nosym_0.slurmout
+|   +-- NiCl2PH3_16e13o_base_nosym_1.slurmerr
+|   +-- NiCl2PH3_16e13o_base_nosym_1.slurmout
+|   +-- NiCl2PH3_16e13o_base_nosym_2.slurmerr
+|   +-- NiCl2PH3_16e13o_base_nosym_2.slurmout
+|   +-- NiCl2PH3_16e13o_base_nosym_3.slurmerr
+|   +-- NiCl2PH3_16e13o_base_nosym_3.slurmout
+|   +-- NiCl2PH3_16e13o_base_nosym_4.slurmerr
+|   +-- NiCl2PH3_16e13o_base_nosym_4.slurmout
+|   +-- NiCl2PH3_16e13o_base_nosym_5.slurmerr
+|   +-- NiCl2PH3_16e13o_base_nosym_5.slurmout
+|   +-- NiCl2PH3_16e13o_base_nosym_6.slurmerr
+|   +-- NiCl2PH3_16e13o_base_nosym_6.slurmout
+|   +-- NiCl2PH3_16e13o_base_nosym_7.slurmerr
+|   +-- NiCl2PH3_16e13o_base_nosym_7.slurmout
+|   +-- NiCl2PH3_16e13o_base_nosym_8.slurmerr
+|   +-- NiCl2PH3_16e13o_base_nosym_8.slurmout
+|   +-- NiCl2PH3_16e13o_base_nosym_9.slurmerr
+|   +-- NiCl2PH3_16e13o_base_nosym_9.slurmout
+|   +-- NiCl2PH3_16e13o_follow_nosym.slurmerr
+|   +-- NiCl2PH3_16e13o_follow_nosym.slurmout
+|   +-- NiCl2PH3_16e13o_trip_0.slurmerr
+|   +-- NiCl2PH3_16e13o_trip_0.slurmout
+|   +-- NiCl2PH3_16e13o_trip_1.slurmerr
+|   +-- NiCl2PH3_16e13o_trip_1.slurmout
+|   +-- NiCl2PH3_16e13o_trip_2.slurmerr
+|   +-- NiCl2PH3_16e13o_trip_2.slurmout
+|   +-- NiCl2PH3_16e13o_trip_3.slurmerr
+|   +-- NiCl2PH3_16e13o_trip_3.slurmout
+|   +-- NiCl2PH3_16e13o_trip_4.slurmerr
+|   +-- NiCl2PH3_16e13o_trip_4.slurmout
+|   +-- NiCl2PH3_16e13o_trip_5.slurmerr
+|   +-- NiCl2PH3_16e13o_trip_5.slurmout
+|   +-- NiCl2PH3_16e13o_trip_6.slurmerr
+|   +-- NiCl2PH3_16e13o_trip_6.slurmout
+|   +-- NiCl2PH3_16e13o_trip_7.slurmerr
+|   +-- NiCl2PH3_16e13o_trip_7.slurmout
+|   +-- NiCl2PH3_16e13o_trip_8.slurmerr
+|   +-- NiCl2PH3_16e13o_trip_8.slurmout
+|   +-- NiCl2PH3_16e13o_trip_9.slurmerr
+|   +-- NiCl2PH3_16e13o_trip_9.slurmout
+|   +-- NiCl2PH3_16e13o_trip_follow_nosym.slurmerr
+|   +-- NiCl2PH3_16e13o_trip_follow_nosym.slurmout
+|   +-- NiCl2PH3_16e13o_trip_nosym_0.slurmerr
+|   +-- NiCl2PH3_16e13o_trip_nosym_0.slurmout
+|   +-- NiCl2PH3_16e13o_trip_nosym_1.slurmerr
+|   +-- NiCl2PH3_16e13o_trip_nosym_1.slurmout
+|   +-- NiCl2PH3_16e13o_trip_nosym_2.slurmerr
+|   +-- NiCl2PH3_16e13o_trip_nosym_2.slurmout
+|   +-- NiCl2PH3_16e13o_trip_nosym_3.slurmerr
+|   +-- NiCl2PH3_16e13o_trip_nosym_3.slurmout
+|   +-- NiCl2PH3_16e13o_trip_nosym_4.slurmerr
+|   +-- NiCl2PH3_16e13o_trip_nosym_4.slurmout
+|   +-- NiCl2PH3_16e13o_trip_nosym_5.slurmerr
+|   +-- NiCl2PH3_16e13o_trip_nosym_5.slurmout
+|   +-- NiCl2PH3_16e13o_trip_nosym_6.slurmerr
+|   +-- NiCl2PH3_16e13o_trip_nosym_6.slurmout
+|   +-- NiCl2PH3_16e13o_trip_nosym_7.slurmerr
+|   +-- NiCl2PH3_16e13o_trip_nosym_7.slurmout
+|   +-- NiCl2PH3_16e13o_trip_nosym_8.slurmerr
+|   +-- NiCl2PH3_16e13o_trip_nosym_8.slurmout
+|   +-- NiCl2PH3_16e13o_trip_nosym_9.slurmerr
+|   +-- NiCl2PH3_16e13o_trip_nosym_9.slurmout
+|   +-- NiCl2PH3_16e13o_w5323_0.slurmerr
+|   +-- NiCl2PH3_16e13o_w5323_0.slurmout
+|   +-- NiCl2PH3_16e13o_w5323_1.slurmerr
+|   +-- NiCl2PH3_16e13o_w5323_1.slurmout
+|   +-- NiCl2PH3_16e13o_w5323_2.slurmerr
+|   +-- NiCl2PH3_16e13o_w5323_2.slurmout
+|   +-- NiCl2PH3_16e13o_w5323_3.slurmerr
+|   +-- NiCl2PH3_16e13o_w5323_3.slurmout
+|   +-- NiCl2PH3_16e13o_w5323_4.slurmerr
+|   +-- NiCl2PH3_16e13o_w5323_4.slurmout
+|   +-- NiCl2PH3_16e13o_w5323_5.slurmerr
+|   +-- NiCl2PH3_16e13o_w5323_5.slurmout
+|   +-- NiCl2PH3_16e13o_w5323_6.slurmerr
+|   +-- NiCl2PH3_16e13o_w5323_6.slurmout
+|   +-- NiCl2PH3_16e13o_w5323_7.slurmerr
+|   +-- NiCl2PH3_16e13o_w5323_7.slurmout
+|   +-- NiCl2PH3_16e13o_w5323_8.slurmerr
+|   +-- NiCl2PH3_16e13o_w5323_8.slurmout
+|   +-- NiCl2PH3_16e13o_w5323_9.slurmerr
+|   +-- NiCl2PH3_16e13o_w5323_9.slurmout
+|   +-- NiCl2PH3_24e18o_base_nosym_5.slurmerr
+|   +-- NiCl2PH3_24e18o_base_nosym_5.slurmout
+|   +-- NiCl2PH3_24e18o_base_nosym_9.slurmerr
+|   +-- NiCl2PH3_24e18o_base_nosym_9.slurmout
+|   +-- Slurm_sbatch.log
+|   +-- analysis/  (5 folders, 88 files, 5.4 MB)
+|   |   \-- ANO-RCC-VDZP/  (4 folders, 88 files, 5.4 MB)
+|   +-- casscf_and_ci_runs/  (338 folders, 1656 files, 636.8 MB)
+|   |   \-- ANO-RCC-VDZP/  (337 folders, 1656 files, 636.8 MB)
+|   +-- follow_guess/  (0 folders, 10 files, 175.3 MB)
+|   |   \-- [10 files]
+|   +-- instructive_fails/  (6 folders, 36 files, 49.4 MB)
+|   |   +-- NiCl2PH3_02_ang172_16e15o_TB1_fwd_233308/  (1 folders, 7 files, 33.0 MB)
+|   |   +-- NiCl2PH3_04_ang156_16e13o_trip_232635/  (1 folders, 12 files, 6.3 MB)
+|   |   \-- NiCl2PH3_10_ang108_16e13o_trip_232631/  (1 folders, 17 files, 10.1 MB)
+|   +-- NiCl2PH3_2_scan/  (0 folders, 11 files, 7.3 KB)
+|   |   \-- [11 files]
+|   +-- prep_dir/  (0 folders, 246 files, 483.6 KB)
+|   |   \-- [246 files]
+|   \-- scf_runs/  (3 folders, 3 files, 1.1 MB)
+|       \-- Ni-Cl-P-ANO-RCC-VTZP_H-ANO-RCC-VDZP/  (2 folders, 3 files, 1.1 MB)
+\-- O2/  (5454 folders, 28008 files, 4.1 GB)
+    +-- Slurm_sbatch.log
+    +-- analysis/  (5 folders, 47 files, 4.7 MB)
+    |   +-- [3 files]
+    |   +-- iterscan_singlet_12075_8e6o/  (0 folders, 10 files, 948.4 KB)
+    |   +-- iterscan_singlet_12075_m8/  (0 folders, 6 files, 699.8 KB)
+    |   +-- iterscan_singlet_12075_m8_8e6o/  (0 folders, 11 files, 960.8 KB)
+    |   +-- iterscan_triplet_12075/  (0 folders, 6 files, 688.3 KB)
+    |   \-- iterscan_triplet_12075_8e6o/  (0 folders, 11 files, 1.0 MB)
+    +-- iterscan_singlet_12075_8e6o/  (82 folders, 248 files, 99.8 MB)
+    |   +-- iterations/  (76 folders, 228 files, 25.8 MB)
+    |   \-- ref/  (4 folders, 20 files, 74.0 MB)
+    +-- iterscan_singlet_12075_m8/  (62 folders, 188 files, 418.5 MB)
+    |   +-- iterations/  (56 folders, 168 files, 19.9 MB)
+    |   \-- ref/  (4 folders, 20 files, 398.6 MB)
+    +-- iterscan_singlet_12075_m8_8e6o/  (61 folders, 186 files, 416.8 MB)
+    |   +-- iterations/  (57 folders, 171 files, 19.5 MB)
+    |   \-- ref/  (2 folders, 15 files, 397.3 MB)
+    +-- iterscan_triplet_12075/  (59 folders, 179 files, 373.0 MB)
+    |   +-- iterations/  (53 folders, 159 files, 18.6 MB)
+    |   \-- ref/  (4 folders, 20 files, 354.4 MB)
+    +-- iterscan_triplet_12075_8e6o/  (79 folders, 237 files, 378.8 MB)
+    |   +-- iterations/  (76 folders, 228 files, 25.8 MB)
+    |   \-- ref/  (1 folders, 9 files, 352.9 MB)
+    +-- prep_dir/  (1 folders, 477 files, 918.8 KB)
+    |   +-- [446 files]
+    |   \-- geom_trajectories/  (0 folders, 31 files, 3.5 KB)
+    +-- scan_12e8o_ref12e26o_m16_tol1e-2/  (363 folders, 1219 files, 120.7 MB)
+    |   +-- analysis/  (0 folders, 19 files, 8.8 MB)
+    |   +-- dmrg/  (240 folders, 600 files, 49.5 MB)
+    |   \-- qicas/  (120 folders, 600 files, 62.4 MB)
+    +-- scan_12e8o_ref12e26o_m32_tol1e-2/  (363 folders, 1219 files, 120.2 MB)
+    |   +-- analysis/  (0 folders, 19 files, 8.8 MB)
+    |   +-- dmrg/  (240 folders, 600 files, 49.5 MB)
+    |   \-- qicas/  (120 folders, 600 files, 61.9 MB)
+    +-- scan_12e8o_ref12e26o_m8_tol1e-2/  (183 folders, 1425 files, 103.9 MB)
+    |   +-- analysis/  (0 folders, 15 files, 4.8 MB)
+    |   +-- dmrg/  (120 folders, 1110 files, 60.3 MB)
+    |   \-- qicas/  (60 folders, 300 files, 38.7 MB)
+    +-- scan_12e8o_ref12e26o_m8_tol1e-4/  (183 folders, 1425 files, 104.0 MB)
+    |   +-- analysis/  (0 folders, 15 files, 4.7 MB)
+    |   +-- dmrg/  (120 folders, 1110 files, 60.7 MB)
+    |   \-- qicas/  (60 folders, 300 files, 38.7 MB)
+    +-- scan_12e8o_ref12e32o_m16/  (484 folders, 1757 files, 230.1 MB)
+    |   +-- analysis/  (0 folders, 17 files, 9.3 MB)
+    |   +-- casscf_casci/  (120 folders, 540 files, 58.2 MB)
+    |   +-- dmrg/  (240 folders, 600 files, 99.8 MB)
+    |   \-- qicas/  (120 folders, 600 files, 62.7 MB)
+    +-- scan_12e8o_ref12e32o_m32_BESTQICASvsCASSCF_DMRGmuchlower/  (484 folders, 1457 files, 228.0 MB)
+    |   +-- analysis/  (0 folders, 17 files, 9.2 MB)
+    |   +-- casscf_casci/  (120 folders, 420 files, 56.1 MB)
+    |   +-- dmrg/  (240 folders, 540 files, 102.2 MB)
+    |   \-- qicas/  (120 folders, 480 files, 60.6 MB)
+    +-- scan_12e8o_ref12e32o_m32_tol1e-2/  (363 folders, 3017 files, 169.2 MB)
+    |   +-- analysis/  (0 folders, 17 files, 9.2 MB)
+    |   +-- dmrg/  (240 folders, 2520 files, 99.3 MB)
+    |   \-- qicas/  (120 folders, 480 files, 60.6 MB)
+    +-- scan_12e8o_ref12e32o_m4/  (484 folders, 1757 files, 212.1 MB)
+    |   +-- analysis/  (0 folders, 17 files, 9.0 MB)
+    |   +-- casscf_casci/  (120 folders, 540 files, 58.9 MB)
+    |   +-- dmrg/  (240 folders, 600 files, 70.8 MB)
+    |   \-- qicas/  (120 folders, 600 files, 73.4 MB)
+    +-- scan_12e8o_ref12e32o_m4_tol1e-4/  (484 folders, 1757 files, 184.2 MB)
+    |   +-- analysis/  (0 folders, 17 files, 9.0 MB)
+    |   +-- casscf_casci/  (120 folders, 540 files, 59.2 MB)
+    |   +-- dmrg/  (240 folders, 600 files, 52.3 MB)
+    |   \-- qicas/  (120 folders, 600 files, 63.6 MB)
+    +-- scan_12e8o_ref12e32o_m8/  (363 folders, 3017 files, 243.9 MB)
+    |   +-- analysis/  (0 folders, 19 files, 9.3 MB)
+    |   +-- dmrg/  (240 folders, 2520 files, 161.0 MB)
+    |   \-- qicas/  (120 folders, 478 files, 73.6 MB)
+    +-- scan_12e8o_ref12e32o_m8_tol1e-4/  (484 folders, 1757 files, 187.4 MB)
+    |   +-- analysis/  (0 folders, 17 files, 9.2 MB)
+    |   +-- casscf_casci/  (120 folders, 540 files, 59.2 MB)
+    |   +-- dmrg/  (240 folders, 600 files, 55.3 MB)
+    |   \-- qicas/  (120 folders, 600 files, 63.6 MB)
+    +-- scan_12e8o_ref16e32o_m8_tol1e-1/  (363 folders, 3199 files, 222.3 MB)
+    |   +-- analysis/  (0 folders, 19 files, 9.5 MB)
+    |   +-- dmrg/  (240 folders, 2580 files, 135.4 MB)
+    |   \-- qicas/  (120 folders, 600 files, 77.4 MB)
+    \-- scan_8e6o_ref12e32o_m16/  (484 folders, 3439 files, 331.7 MB)
+        +-- analysis/  (0 folders, 19 files, 9.4 MB)
+        +-- casscf_casci/  (120 folders, 420 files, 56.1 MB)
+        +-- dmrg/  (240 folders, 2520 files, 193.2 MB)
+        \-- qicas/  (120 folders, 480 files, 73.0 MB)

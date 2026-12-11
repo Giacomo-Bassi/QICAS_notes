@@ -1,16 +1,20 @@
 # Robustness grid kit (2026-12-09)
 
+> Lines marked **[cluster]** refer to the HPC cluster (Slurm, its file system and paths); see the legend in [README](../README.md#cluster-label). On other machines (Windows included) those paths, scripts and queues do not exist.
+
 This kit runs the m × sweep-cap grid of
 [`09_robustness_showcase_design.md`](../09_robustness_showcase_design.md). Nothing
 here has been copied to the cluster or submitted yet.
 
 | file | goes to (cluster) | does |
 |---|---|---|
-| `make_robgrid_inputs.py` | `py4qiqas/` | writes one input per grid point and the job lists |
-| `QICAS.molcas_robgrid_array.slurm` | `Implementation_data/<TREE>/prep_dir/` | runs line *i* of `joblist_<FAMILY>.txt` |
+| **[cluster]** `make_robgrid_inputs.py` | `py4qiqas/` | writes one input per grid point and the job lists |
+| **[cluster]** `QICAS.molcas_robgrid_array.slurm` | `Implementation_data/<TREE>/prep_dir/` | runs line *i* of `joblist_<FAMILY>.txt` |
 | `robgrid_collect.py` | `py4qiqas/` | reads the logs into `robgrid.csv` and draws the money plot |
 
 ## Run it
+
+**[cluster]** *This whole section is about the HPC cluster (Slurm jobs, memory, scratch, files there).*
 
 ```bash
 cd /dss/dsshome1/03/go67sec2/Projects/QICAS
@@ -28,7 +32,7 @@ sbatch --array=0 --export=ALL,TREE=O2_robgrid,FAMILY=o2_anchor QICAS.molcas_robg
 | `o2_anchor` | 6 | m128, tol 1e-10, uncapped; 3 r × 2 spins |
 | `o2_grid` | 180 | m ∈ {4,8,16,32,64} × cap ∈ {1,2,4,8,16,∞} × 3 r × 2 spins |
 | `o2_rnd` | 60 | caps 1 and 2 with a random start |
-| `cu2o2_36o` | 42 | 2 anchors + m ∈ {4…64} × cap ∈ {1,2,4,∞} × {F00, F100}; needs `--mem=230000` |
+| **[cluster]** `cu2o2_36o` | 42 | 2 anchors + m ∈ {4…64} × cap ∈ {1,2,4,∞} × {F00, F100}; needs `--mem=230000` |
 
 Afterwards, run `python3 py4qiqas/robgrid_collect.py <out> Implementation_data/O2_robgrid Implementation_data/CopperOx_robgrid`.
 
@@ -67,7 +71,7 @@ Afterwards, run `python3 py4qiqas/robgrid_collect.py <out> Implementation_data/O
   `Spin = 3`).
 * **`nsweeps = 1`** is all warm-up: noise 0.01 is still on in sweep 0. That is
   part of what "1 sweep" means here; do not compare it with a noise-free sweep.
-* **Cu2O2 memory:** the 36o batch peaked at ~173 GB. The array script defaults
+* **[cluster]** **Cu2O2 memory:** the 36o batch peaked at ~173 GB. The array script defaults
   to 50 GB, so the `--mem=230000` on the command line is required.
 
 ## Tested

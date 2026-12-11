@@ -1,5 +1,7 @@
 # Known limitations
 
+> Lines marked **[cluster]** refer to the HPC cluster (Slurm, its file system and paths); see the legend in [README](../README.md#cluster-label). On other machines (Windows included) those paths, scripts and queues do not exist.
+
 What the `&QICAS` module does not support, why, and what a user has to avoid.
 Each item keeps the evidence and the planned fix, so nothing has to be
 re-derived. Questions that are still open live in
@@ -30,7 +32,7 @@ because `&RASSCF` hands QCMaquis its orbitals in that order. Only Fiedler
 ordering changes it: `rasscf/cictl.F90:375` then sets QCMaquis's
 `orbital_order`.
 
-QCMaquis side. The source checked is the one the build links,
+**[cluster]** QCMaquis side. The source checked is the one the build links,
 `~/code/OpenMolcas-QICAS_dev/build/External/qcmaquis/src/qcmaquis/dmrg/framework/dmrg/`.
 With a non-identity `orbital_order`, `results_state.0.h5` mixes two numberings:
 

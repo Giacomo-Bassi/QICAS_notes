@@ -1,10 +1,12 @@
 # Strategy — what to run next
 
+> Lines marked **[cluster]** refer to the HPC cluster (Slurm, its file system and paths); see the legend in [README](README.md#cluster-label). On other machines (Windows included) those paths, scripts and queues do not exist.
+
 Ordered by how much each one unblocks. Each item names the finding it answers.
 
 ---
 
-> **Added 2026-09-15** (findings §25–§28). **Choosing a reference window without
+> **[cluster]** **Added 2026-09-15** (findings §25–§28). **Choosing a reference window without
 > symmetry has one criterion: the SCF MO-energy gap at each cut, taken as its
 > smallest value over every geometry of the scan.** No `Alter`, and no window
 > copied from D2h or from another basis set: a copied window is what broke the DZP
@@ -178,7 +180,7 @@ Next runs, in order:
    0.34 eV for 56o vs 40o and 0.44 eV for 40o vs 29o. The steps are halving each
    time — the first real sign of flattening — but 80o is not converged in m
    (item 0a), so that 0.14 eV is a lower bound on the step.
-4. **Extend the larger target CAS — the first point is in (§24).**
+4. **[cluster]** **Extend the larger target CAS — the first point is in (§24).**
    **Second step in (2026-11-02, §30):** on a (28e,36o) in-plane reference, A
    closes 59–63 % (up from 41 % on 29o), settled by m = 32, with m = 16 within
    ~2 points. The F00→F80 profile is still off by 0.55 eV (0.89 eV on 29o).
@@ -212,7 +214,12 @@ runs that share a space *and* an m, and nothing else.
 > energy is, so no result waits on m = 512. Fix it when convenient, or when a
 > reference space large enough to need m > 256 comes along.
 
-The (28e,29o) reference behaves: 14–18 sweeps, correct variational ordering, and
+> **Update 2026-12-11 (findings §36–§39):** for the (28e,32o) CI the working recipe at m ≥ 512 is a **cold start with
+> `Fiedler=ON`**. It converged at F20–F100. Warm restarts that raise m fail (§36, §37), and so does the default irrep-blocked order (§38).
+> Open: F00, where the Fiedler order itself traps the DMRG. Next try there: an explicit `orbital_order` copied from F20.
+> The order matters at m = 256 too (11–23 mEh), so compare m values only at a fixed, good order.
+
+**[cluster]** The (28e,29o) reference behaves: 14–18 sweeps, correct variational ordering, and
 it is ~30× cheaper than the 63-orbital one (7–18 min, no OOM risk). But
 **m = 128 beats m = 50 by 0.905 eV**, which is far too large a residual to call
 the *reference energy* converged at m = 128.
@@ -229,6 +236,22 @@ the *reference energy* converged at m = 128.
 > at any active-space size**, so this item is blocked on the sub-item below
 > rather than on more compute.
 
+> **Updated 2026-12-09 (findings §36).** The warm start does not fix it either. In (28e,32o), m = 512 restarted from a
+> converged m = 256 MPS (12 jobs, `alpha_initial` 1e-4) jumps up 35–71 mEh at the 7th two-site update of its first
+> sweep and stops there. The remaining untried knobs are a `sweep_bond_dimensions` ramp *inside* QCMaquis (it cannot be
+> passed through OpenMolcas, see `02_copperox_runs.md` 2026-11-30), a smaller `alpha_initial`, or an intermediate
+> m (384). The converged m = 256 MPS for all 12 jobs are kept in `instructive_fails/`.
+
+> **Updated 2026-12-09 (findings §37).** m = 1024 from the same warm start (`252031`, `ietl_jcd_maxiter = 30`) breaks at the
+> same 7th update, ends 42–397 mEh above m = 256, and goes *sub-variational* mid-sweep (down to −4446 Eh). The
+> warm restart with a larger m is defective here; drop it. Use a cold start at the target m or an in-run
+> `sweep_bond_dimensions` ramp. A small-system 256 → 1024 restart test (O2) would tell a code bug from this system.
+
+> **Updated 2026-12-09 (findings §38).** A cold m = 512 with `ietl_jcd_maxiter = 10000` (`252095`) fails too, after 4–5 sweeps, at
+> the same 7th update. Every m ≥ 512 failure (cold, warm, QICAS, HF, m 512/1024) breaks there; site 6 is the first orbital of
+> the second irrep. Next: inspect the bond dimensions/sectors at bonds 5–7 in the `252096` checkpoint, and try a different
+> `orbital_order` to see whether the break moves with the irrep boundary.
+
 * **Fix the m = 512 termination first — nothing else in this item can proceed.**
   The cause is known (finding §10, read from the QCMaquis source):
   `checkEnergyConvergence` fires whenever a sweep fails to improve the running
@@ -241,7 +264,7 @@ the *reference energy* converged at m = 128.
   (`50, 100, 200, 512, 512, …`) and/or lower `alpha_initial` below its 1e-2
   default. **Changing `conv_thresh` cannot help** — the failing comparison is
   against exactly 0.
-* **Always keep the QCMaquis log.** It is written to scratch and holds the
+* **[cluster]** **Always keep the QCMaquis log.** It is written to scratch and holds the
   per-sweep energies and the microiteration trace; it has now been deleted twice,
   and `219698`'s copy is the only reason §10 could be written.
 * Once m = 512 completes a real sweep schedule, add m = 256 and m = 1024 if 512
@@ -329,14 +352,16 @@ bis(μ-oxo)/peroxo problem is generally quoted as needing more than 8 orbitals.
 
 ## 3. Fix the Slurm request before resubmitting anything (finding §6)
 
-Job 219448 was OOM-killed because `--mem=80000` under-states the real requirement
+**[cluster]** *This whole section is about the HPC cluster (Slurm jobs, memory, scratch, files there).*
+
+**[cluster]** Job 219448 was OOM-killed because `--mem=80000` under-states the real requirement
 by roughly 19×, and nothing on this cluster enforces the request, so Slurm packed
 both LAS jobs onto one 2 TB node.
 
-In `template_files/QICAS.molcas_light.slurm` and `prep_dir/QICAS.molcas_HM.slurm`:
+**[cluster]** In `template_files/QICAS.molcas_light.slurm` and `prep_dir/QICAS.molcas_HM.slurm`:
 
-* `--mem=0` (all memory on the node) or an honest `--mem=1900000`;
-* add `--nodes=1 --exclusive` so a second job cannot land on the same node —
+* **[cluster]** `--mem=0` (all memory on the node) or an honest `--mem=1900000`;
+* **[cluster]** add `--nodes=1 --exclusive` so a second job cannot land on the same node —
   this is the change that actually prevents the failure, since the memory request
   alone is not enforced;
 * `--job-name` and `--output`/`--error` are still `NiC10H10*` from the template.
@@ -348,7 +373,7 @@ because the cost is in the m-independent 2-RDM measurement (finding §6), and it
 needed more sweeps. If you want a cheaper probe, shrink the *reference active
 space*, not m.
 
-**This advice was taken and it worked** (§8): shrinking the reference from 63 to
+**[cluster]** **This advice was taken and it worked** (§8): shrinking the reference from 63 to
 29 orbitals brought the runs down to 7–18 min with no OOM, where lowering m had
 done nothing. The Slurm fixes above are still worth making before any 63-orbital
 attempt, but they are no longer urgent for the 29-orbital series.

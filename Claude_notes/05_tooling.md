@@ -1,5 +1,7 @@
 # Analysis code in `py4qiqas/`
 
+> Lines marked **[cluster]** refer to the HPC cluster (Slurm, its file system and paths); see the legend in [README](README.md#cluster-label). On other machines (Windows included) those paths, scripts and queues do not exist.
+
 All scripts take run directories as positional arguments and default their output
 to `analysis/<basis>/<symmetry>/` beside the runs. The O2 scripts (`o2_*.py`,
 [below](#o2-scripts-o2_py)) take **scan folders** instead and write to the
@@ -15,7 +17,7 @@ scan's `analysis/`.
 | `compare_activeMOs.py` | \|det S\| between the active spaces of two calculations — 1 means the same space. |
 | `run_analysis.sh` | Runs all of the above over a project folder, once per basis set and symmetry. |
 | `o2_*.py` | The O2 bond-stretch scan: sorting runs into scans, per-scan figures, and the comparison across scans. [Own section](#o2-scripts-o2_py). |
-| `sort_results.sh` | Files a finished run into `reference_runs/`, `qicas_runs/` and `casscf_and_ci_runs/`, under its basis set, space and symmetry. The analysis reads only what it filed. Since 2026-11-09 it strips the unread bulk from every `.h5` it files and hard-links the copies it puts into a second or third tree ([below](#a-slim-archive-archive_slimpy-2026-11-09)). |
+| `sort_results.sh` | Files a finished run into `reference_runs/`, `qicas_runs/` and `casscf_and_ci_runs/`, under its basis set, space and symmetry. The analysis reads only what it filed. Since 2026-11-09 it strips the unread bulk from every `.h5` it files and hard-links the copies it puts into a second or third tree ([below](#a-slim-archive-archive_slimpy-2026-11-09)). Since 2026-11-30 it also files a `<t>_qicas_dmrgCI.h5` (DMRG-CI on the QICAS orbitals, `28e32o_56oDS`) with its QICAS set; `qicas_report.py` does not read it yet. |
 | `archive_slim.py` | `strip`: drops `CI_VECTORS` and `integrals_binary` from archived `.h5` files after checking everything else is unchanged. `link`: hard-links byte-identical files. [Own section](#a-slim-archive-archive_slimpy-2026-11-09). |
 
 ## Archive levels: basis set and symmetry (2026-09-15)
@@ -91,7 +93,7 @@ as optional (irrep 1). Until that fix, a C1 run had no entropy summary, no check
 for stranded entangled orbitals and no entropy figure, with no warning (found on
 `221411`).
 
-**Copy-back from scratch.** `run_molcas_slurm.sh` (`~/code/bashScripts`) copied only
+**[cluster]** **Copy-back from scratch.** `run_molcas_slurm.sh` (`~/code/bashScripts`) copied only
 `<NeMo>_qicas*.h5` back; it now copies `<NeMo>_no_qicas_cas{SCF,CI}.h5` too.
 `221401` started before the change, so its four baselines are only in scratch.
 
@@ -233,12 +235,12 @@ When both fail, both reasons are printed. On the archive of 2026-11-02 this flag
 
 ## Picking a D2h window: `make_60o_inputs.py --gaps` (2026-11-04)
 
-`python3 py4qiqas/make_60o_inputs.py --gaps <scf.h5 …>` prints, for each irrep of
+**[cluster]** `python3 py4qiqas/make_60o_inputs.py --gaps <scf.h5 …>` prints, for each irrep of
 the 60o window, the smallest SCF MO-energy gap at its bottom and top cut over
 the files given (the findings §27 rule). With no arguments the script writes the
 `60o_tol2` inputs and job list into `prep_dir/`.
 
-**Where to get `scf.h5`.** The archive keeps none. The SCF section of the log
+**[cluster]** **Where to get `scf.h5`.** The archive keeps none. The SCF section of the log
 prints virtual orbitals only up to about 0 Eh (`ag` 13), too few for a top cut.
 So take `scf.h5` from the scratch of a run that is still alive, or run a bare
 `&GATEWAY/&SEWARD/&SCF` with the scan header (a few minutes per geometry). That
@@ -246,7 +248,7 @@ SCF reproduces the production SCF energy exactly.
 
 ## A slim archive: `archive_slim.py` (2026-11-09)
 
-On 2026-11-09 the CopperOx archive was 19 GB, and more than 90 % of it was data
+**[cluster]** On 2026-11-09 the CopperOx archive was 19 GB, and more than 90 % of it was data
 no script reads:
 
 | what | size | why it can go |
@@ -297,12 +299,12 @@ hard-linked file is one file under several names, so editing it in place edits
 every tree. Replace it instead (`cp --remove-destination`, or
 `os.replace`), as both tools do.
 
-**Applied to the CopperOx archive on 2026-11-09: 19 GB → 1.5 GB.**
+**[cluster]** **Applied to the CopperOx archive on 2026-11-09: 19 GB → 1.5 GB.**
 
-* `strip` processed 697 files with none refused: 4.60 GB from
+* **[cluster]** `strip` processed 697 files with none refused: 4.60 GB from
   `casscf_and_ci_runs/`, 11.24 GB from `qicas_runs/` and 1.43 GB from
   `reference_runs/`.
-* `link` (canonical order `reference_runs qicas_runs casscf_and_ci_runs`)
+* **[cluster]** `link` (canonical order `reference_runs qicas_runs casscf_and_ci_runs`)
   replaced 3771 duplicates with hard links, freeing 0.59 GB.
 * The trees are now 1016 MB, 266 MB and 82 MB. Most of what is left is the MPS
   checkpoints and the logs.
@@ -311,12 +313,12 @@ every tree. Replace it instead (`cp --remove-destination`, or
   byte-identical.
 **O2 slimmed the same day: 3.4 GB → 2.0 GB.**
 
-* `strip` over `scan_*/` and `iterscan_*/` processed 1303 files with none
+* **[cluster]** `strip` over `scan_*/` and `iterscan_*/` processed 1303 files with none
   refused, freeing 1.28 GB, almost all of it the integrals in 246 `props.h5`.
   The O2 CI vectors are small.
-* `link` replaced 1825 duplicates (the log copied into
+* **[cluster]** `link` replaced 1825 duplicates (the log copied into
   `qicas/`/`dmrg/`/`casscf_casci/`, and the plots), freeing 0.26 GB.
-* The three `iterscan_*/ref/*.results_state.0.h5` carry `integrals_binary` too.
+* **[cluster]** The three `iterscan_*/ref/*.results_state.0.h5` carry `integrals_binary` too.
   It was stripped from them, and they are kept: they hold the 2-RDMs the
   iterscans restart `&QICAS` from (`RDMS =`). `&QICAS` (`read_rdms.F90`) reads
   only `parameters/spin` and `spectrum/results/*` from them. They are most of
@@ -324,7 +326,7 @@ every tree. Replace it instead (`cp --remove-destination`, or
 * Checked with `QICAS_NO_CACHE=1` runs of `o2_scan.py`, `o2_plots.py`,
   `o2_cas_spaces.py` and `o2_iterscan_plot.py` before and after. All 17 CSVs
   and all four console outputs were identical.
-* **`o2_sort_runs.py --apply` now does both** (2026-11-09). A file that goes
+* **[cluster]** **`o2_sort_runs.py --apply` now does both** (2026-11-09). A file that goes
   into several pieces (the log, `states_df.csv`, `states_energy_diagram.png`)
   is moved into the first and `os.link`ed into the others, where it used to be
   copied. Every run folder that received files is then passed to
@@ -370,7 +372,7 @@ is not an error there.
   nearest other point of that basis, with a white halo. The first render put
   "76 %" on top of the VQZP reference marker. End-of-line labels on the right
   column, a legend for all.
-* **Colours** come from `technique_colours` over the full step order, so a step
+* **[cluster]** **Colours** come from `technique_colours` over the full step order, so a step
   has the same colour here as in the scan figures. The dataviz palette validator
   needs Node.js, which the login node does not have, so it was not re-run; the
   palette is the project's existing validated one.
@@ -453,7 +455,7 @@ The `sweeps completed` number comes from `status/sweep` in
 `*.chkpfiles/*/props.h5`; it is **not** in the OpenMolcas log and is the most
 important single diagnostic for the reference.
 
-**Two more things worth reading, both in the DMRG scratch directory** (which the
+**[cluster]** **Two more things worth reading, both in the DMRG scratch directory** (which the
 run directory does not keep — copy them out before scratch is cleaned):
 
 * `*.results_state.0.h5`, group `/spectrum/iteration/<n>/results/Energy/mean/value`
@@ -650,7 +652,7 @@ and `nicl2_c1_rotation_gaps.csv` (SCF energies in eV, one column per angle).
 
 ## `make_nicl2_base_inputs.py --space NeMo` (2026-11-10)
 
-With `--nosym` only: the C1 baseline for another (N,M), Inactive = (98-N)/2, Ras2 = M
+**[cluster]** With `--nosym` only: the C1 baseline for another (N,M), Inactive = (98-N)/2, Ras2 = M
 (energy-ordered SCF slice, no ALTER). Families `<NeMo>_base_nosym` / `<NeMo>_trip_nosym`.
 Long jobs go through `prep_dir/QICAS.molcas_joblist_long.slurm` (5 days, 120 GB, qos
 httc_mid): `sbatch --array=0-9 --export=ALL,FAMILY=<family> prep_dir/QICAS.molcas_joblist_long.slurm`.
@@ -688,12 +690,12 @@ python3 py4qiqas/o2_window_gaps.py          # only while the jobs' scratch still
 
 | script | what it does |
 |---|---|
-| `o2_layout.py` | The layout, in code. `views()` rebuilds each split run as one directory of symlinks in a temporary folder (removed at exit), so every reader below — and `qicas_report.collect` — sees the old one-directory run and needs no change. A scan without baselines borrows those of the same spin and geometry from another scan of its space, renamed to the run's own name. `jobs()`: with no arguments, one job **per scan**, so no per-scan script ever reads two scans as one. |
+| `o2_layout.py` | The layout, in code. Run names `O2_qicas_<spin>[_<label>]_<geom>_<jobid>`: the optional label (from a template like `O2_qicas_singlet_m16`, starting with a letter) was added 2026-11-24 so two scans can be submitted at once. `views()` rebuilds each split run as one directory of symlinks in a temporary folder (removed at exit), so every reader below — and `qicas_report.collect` — sees the old one-directory run and needs no change. A scan without baselines borrows those of the same spin and geometry from another scan of its space, renamed to the run's own name. `jobs()`: with no arguments, one job **per scan**, so no per-scan script ever reads two scans as one. |
 | `o2_sort_runs.py` | Files finished runs from `O2/` (and any filed one level too deep) into their scan. Scan = target space from the baseline CASSCF block, m and `conv_thresh` from the DMRG block, all from the log. Skips a run whose log is not closed (still running). Keeps one baseline per space: a baseline is dropped only if its CASCI and CASSCF energies equal the kept one's to 1e-7 Eh, else kept with a warning. Stops before moving anything if a file matches no rule. 2026-11-24: the scan folder carries the reference space (`_ref<ne>e<no>o`), read from the DMRG block. Fixed 2026-09-29: it looked for an existing baseline only when the run's own scan folder already existed, so the first batch of a new scan kept all its duplicate baselines ("baseline: own" in the dry run). It now always asks `o2_layout.baseline_dir()`. 2026-11-24: knows the `<t>_(no_)qicas_casSCF_MO_diagram.png` plots the job now writes (it stopped on them before). Since 2026-11-09 `--apply` hard-links the files that go into several pieces and strips the filed `.h5` ([slim archive](#a-slim-archive-archive_slimpy-2026-11-09)). |
 | `o2_scan.py` | Parses every log: `o2_scan.csv` (one row per run and step), `o2_trajectories.png`, `o2_qicas_vs_baseline.png`, and `o2_singlet_vs_triplet_{casscf,qicas_casci}.png` — the CASSCF from HF orbitals and the CASCI on QICAS orbitals, each with its own dissociation limit as zero, and the S–T gap. Prints non-converged steps, wrong charges, lost CASSCF solutions. |
 | `o2_plots.py` | The Cu2O2 figure set for one scan: energies (absolute and profile), timings, orbital entropies, per spin and both. Refuses runs that are not one scan (target, reference, m, tol). |
 | `o2_cas_spaces.py` | **Across scans**, grouped by (target, m, tol, reference) (colours: palette slots 1–8; the first four scans are pinned to their 2026-09 colours by label in `PINNED`, so a new scan that sorts in between takes the next free slot and repaints nothing — 2026-11-24): CASSCF, CASCI on QICAS orbitals and CASCI on SCF orbitals of every (space, m, tol) group, and every group minus the smallest-space one. Checks the variational bound where one space contains the other (CASSCF and CASCI/SCF only). |
-| `o2_window_gaps.py` | SCF MO-energy gap at every window cut over the scan (findings §27 criterion). Reads `scf.h5` from the job's **scratch**, so it only works while that exists; windows read from each log. |
+| **[cluster]** `o2_window_gaps.py` | SCF MO-energy gap at every window cut over the scan (findings §27 criterion). Reads `scf.h5` from the job's **scratch**, so it only works while that exists; windows read from each log. |
 
 Design choices worth knowing:
 
@@ -764,7 +766,7 @@ Design choices worth knowing:
 * `run_analysis.sh` and the Cu2O2 plot scripts do not read `Implementation_data/O2/`:
   they walk the CopperOx archive and read the geometry from an `F00` tag. O2 has
   its own `o2_*.py` scripts.
-* **`plot_qicas_timings.py` silently skips a run whose workflow omitted the plain
+* **[cluster]** **`plot_qicas_timings.py` silently skips a run whose workflow omitted the plain
   CASSCF/CASCI steps** — it prints `no DMRG reference or no baseline CASSCF` and
   moves on. The `_80orbs` batch (`220677`-`220679`) is the first to hit this: it
   runs only three RASSCF blocks, so there is no in-run baseline to form §13's
@@ -774,3 +776,37 @@ Design choices worth knowing:
   The energy plots are unaffected: they borrow the archived per-geometry baseline
   through `qicas_report.run_glob`. If a batch needs a cost figure, put the two
   baseline steps back in the input (§22).
+
+## `plot_28e32o_trajectory.py` (2026-11-30)
+
+The (28e,32o) `28e32o_56oDS` family along F00→F100: (a) ΔE vs each series' own F100 in kcal mol⁻¹ with the
+CR-CC best estimate and fp-AFQMC F00 (findings §32), (b) absolute energies. Series are the reference DMRG-CI,
+the old final step (ran at m = 64), and the m = 128 / m = 256 reruns; each energy is tied to the `.h5` its
+`>>> COPY` wrote, not to the run name. The failed m = 512 cold starts are left out. Writes
+`analysis/ANO-RCC-VTZP/D2h/28e32o_trajectory.{png,csv}`.
+
+2026-12-07: the hfDMRGSCF baselines are read from `casscf_and_ci_runs/ANO-RCC-VTZP/28e32o/D2h/` (still also from
+loose `Cu2O2_28e32o_*_hfDMRGSCF_*/` folders). A run whose own reference ran at m = 16 (`244184`) writes the same stems
+as the m = 64 family; its steps become the series `<stem>@ref16`. The reference m is the first `max_bond_dimension`
+the log echoes, and only when the log has a `ref_dmrgCI` step: the `243696` reruns have none and stay in the m = 64 series.
+`compare_activeMOs.py` does not recognise the `_dmrgCI_m256` / `_dmrgSCF_m256` stems (it reports "need at least two
+calculations"); the overlaps of findings §33 were computed inline with the same |det(C_A S C_Bᵀ)|, per irrep.
+
+2026-12-08: restyled (one colour + marker per method, pale/thin = m = 128 or side series, dark dashed = m = 512 warm start),
+and split in two: the m = 16-reference series (`ref_dmrgCI@ref16`, `28e32o_qicas_dmrgCI_m256@ref16`) now plot only in
+`28e32o_trajectory_ref16.png`, next to the m = 64 reference and QICAS m = 256 (`REF16_FIGURE`/`SHARED` constants). The CSV is unchanged.
+2026-12-08: `plot_28e32o_timings.py` is split the same way: `28e32o_timings_ref16.png` holds the two references, both QICAS m = 256
+series and the two QICAS routes in (b); `28e32o_timings.png` the rest. It now imports `SERIES`/`REF16_FIGURE`/`SHARED` from
+`plot_28e32o_trajectory.py` (its own colour table was stale), keeps each route's hatch fixed across both figures, and fits the
+log axis of (a) to the data. The CSV is unchanged.
+
+## `plot_28e32o_timings.py` (2026-12-07)
+
+**[cluster]** Wall times of every run on `28e32o_trajectory.png`, from the logs' `Start/Stop Module` timestamps. Each module is
+tied to the file its `>>> COPY` writes, as in the trajectory plot, and runs with an m = 16 reference get `@ref16`.
+(a) is the time of the step behind each energy series, log scale. (b) is the end-to-end cost per route, stacked
+SCF / reference DMRG-CI / QICAS / final step: QICAS on the m = 64 reference, QICAS on the m = 16 reference, HF DMRG-SCF,
+and HF DMRG-CI (`249567`) once it is filed. The m = 64 route at F20–F100 is stitched together: reference + QICAS from
+`241940`-family logs and the m = 256 step from `243696`. That step was a cold start (findings / `02` notes), so its time
+stands alone. Nodes and memory requests differ (1000G for the 56o runs, 300G for the 32o ones); read factors < ~1.5
+as noise (§13). Writes `analysis/ANO-RCC-VTZP/D2h/28e32o_timings.{png,csv}`.

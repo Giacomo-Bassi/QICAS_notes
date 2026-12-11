@@ -1,5 +1,7 @@
 # Paper (methods sections): open points
 
+> Lines marked **[cluster]** refer to the HPC cluster (Slurm, its file system and paths); see the legend in [README](README.md#cluster-label). On other machines (Windows included) those paths, scripts and queues do not exist.
+
 Written 2026-12-10, after drafting the Orbital reordering, Reference Space
 parameters and Systems and Computational Details sections of
 `LaTeX_projects/QICAS_implementation_paper/main.tex`. Each point is a claim now
@@ -157,13 +159,13 @@ scratchpad (`parse_qicas.py`, `o2_overlap.py`, `orb_character.py`, `timing_16e14
 
 To go into the discussion of the measured cost table (`12_cost_table.md`):
 
-* **Wall times vary between nodes by up to ~2.4×.** The identical (8e,8o) CASSCF takes 7–19 s depending on
+* **[cluster]** **Wall times vary between nodes by up to ~2.4×.** The identical (8e,8o) CASSCF takes 7–19 s depending on
   the node (findings §13). Absolute times are therefore not comparable across batches. A ratio is reliable only
   when the route and the CASSCF ran in the **same job**.
-* **27 of the 76 groups have no in-job CASSCF, and 2 have one for only some runs** (column "own baseline"). Their
+* **[cluster]** **27 of the 76 groups have no in-job CASSCF, and 2 have one for only some runs** (column "own baseline"). Their
   CASSCF time is the median from other jobs at the same geometry, so route and CASSCF ran on different nodes
   and the ratio can be off by up to that factor.
-* **The borrowed groups are mostly the large-target ones** that carry the paper's claim: every (20e,18o) and
+* **[cluster]** **The borrowed groups are mostly the large-target ones** that carry the paper's claim: every (20e,18o) and
   (28e,32o) group, (16e,14o) on 36o (m32/64), 42o, 60o and the C1 62o reference, and (8e,8o) on 80o. The
   ratios < 1 there (0.08–0.4) are large enough that a 2.4× node factor does not flip them. Close to 1, as with
   (16e,14o) on 36o (0.9–1.0), the sign of the advantage is within node noise.

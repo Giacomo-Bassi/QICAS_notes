@@ -1,5 +1,7 @@
 # Findings from the Cu2O2 runs
 
+> Lines marked **[cluster]** refer to the HPC cluster (Slurm, its file system and paths); see the legend in [README](README.md#cluster-label). On other machines (Windows included) those paths, scripts and queues do not exist.
+
 Evidence: `python py4qiqas/qicas_report.py Implementation_data/CopperOx/Cu2O2_*`
 and the plots it writes to `Implementation_data/CopperOx/analysis/`.
 
@@ -199,13 +201,15 @@ different choice that happens to be better than the SCF ordering.
 
 ## 6. `F00_conv8_m50_LAS_219448` was OOM-killed during the 2-RDM measurement
 
+**[cluster]** *This whole section is about the HPC cluster (Slurm jobs, memory, scratch, files there).*
+
 **Corrected 2026-09-01.** An earlier version of this note guessed the DMRG was
 "oscillating rather than converging" at sweep 71. That was wrong — the sweeps
 finished. The job died in the measurement step that follows them.
 
 ### What the QCMaquis log shows
 
-`<scratch>/219448/*.QCMaquis.log` is 71 038 lines. Sweeping runs to line ~70 986
+**[cluster]** `<scratch>/219448/*.QCMaquis.log` is 71 038 lines. Sweeping runs to line ~70 986
 (the last Jacobi-Davidson block). Measurement starts at line 70 990:
 
 ```
@@ -218,12 +222,14 @@ Measuring transfer_pair / spinflip / nupdocc / ndowndocc / doccnup / doccndown
 Measuring splus_sminus          <- log ends here, mid-measurement
 ```
 
-26 measurement blocks in total — the spin-resolved components QCMaquis needs to
+**[cluster]** 26 measurement blocks in total — the spin-resolved components QCMaquis needs to
 assemble the 2-RDM in the 2U1 representation. On disk at the moment of death:
 `results_state.0.h5` 1.08 GB plus a `results_state.0.h5.tmp.0` rewrite buffer of
 656 MB. The scratch filesystem had 810 TB free, so this was not a write failure.
 
 ### What Slurm accounting shows
+
+**[cluster]** *This whole section is about the HPC cluster (Slurm jobs, memory, scratch, files there).*
 
 ```
 JobID   State      NodeList        ReqMem    MaxRSS        Elapsed
@@ -231,12 +237,12 @@ JobID   State      NodeList        ReqMem    MaxRSS        Elapsed
 219449  COMPLETED  hpdar06c01s04   80000Mn   1552376272K   06:21:39
 ```
 
-* **Both LAS jobs ran on the same node**, `hpdar06c01s04`.
-* Each requested `--mem=80000` (78 GB) and each peaked at **≈ 1.45 TB** — 19× the
+* **[cluster]** **Both LAS jobs ran on the same node**, `hpdar06c01s04`.
+* **[cluster]** Each requested `--mem=80000` (78 GB) and each peaked at **≈ 1.45 TB** — 19× the
   request.
-* That node has `RealMemory = 2057013 MB` ≈ **2.0 TB**. Two such jobs do not fit.
+* **[cluster]** That node has `RealMemory = 2057013 MB` ≈ **2.0 TB**. Two such jobs do not fit.
 
-Why the request was not enforced: `TaskPlugin = task/affinity`, not
+**[cluster]** Why the request was not enforced: `TaskPlugin = task/affinity`, not
 `task/cgroup`. `cgroup.conf` sets `ConstrainRAMSpace=yes`, but that only bites
 with `task/cgroup` in the TaskPlugin list, so **per-job RAM is not capped here**.
 Meanwhile `SelectTypeParameters = CR_CORE_MEMORY` means Slurm schedules on the
@@ -245,18 +251,18 @@ safe, and co-located them. Both then grew past the request until the node's
 physical memory ran out and the **kernel OOM killer** fired. That is the SIGKILL
 (`rc=-9`) with no MOLCAS or QCMaquis error message.
 
-219448 was the victim because at 21:50–21:52 it had just entered the measurement
+**[cluster]** 219448 was the victim because at 21:50–21:52 it had just entered the measurement
 phase and was the fastest allocator on the node; 219449 was still sweeping,
 survived, and finished at 23:32.
 
-(Caveat: `jobacct_gather/linux` polls `/proc` and can over-report for threaded
+**[cluster]** (Caveat: `jobacct_gather/linux` polls `/proc` and can over-report for threaded
 jobs, so treat 1.45 TB as an upper estimate. The conclusion does not depend on
 the exact figure — the step demonstrably exceeded its 78 GB request by a wide
 margin, and nothing enforced the limit.)
 
 ### The consequence that matters
 
-**The peak is set by the 2-RDM measurement, which scales with the number of
+**[cluster]** **The peak is set by the 2-RDM measurement, which scales with the number of
 orbitals, not with m.** The m=50 and m=128 jobs peaked within 0.2 % of each other
 (1.4837 vs 1.4804 TB). Lowering the bond dimension does **not** make this
 workflow cheaper — the sweeps get faster, the measurement costs the same.
@@ -266,7 +272,9 @@ m=128 and, on this evidence, more wall time in sweeps (71 sweeps vs 42).
 
 ### Why there was no `.slurmerr` to look at
 
-The submit script still carries the template's header:
+**[cluster]** *This whole section is about the HPC cluster (Slurm jobs, memory, scratch, files there).*
+
+**[cluster]** The submit script still carries the template's header:
 
 ```
 #SBATCH --job-name=NiC10H10_28e28o
@@ -274,7 +282,7 @@ The submit script still carries the template's header:
 #SBATCH --error=NiC10H10.slurmerr
 ```
 
-Every job is named after a different molecule in `squeue`/`sacct`, and every
+**[cluster]** Every job is named after a different molecule in `squeue`/`sacct`, and every
 job's stderr is written to the same fixed filename, so concurrent jobs overwrite
 each other. Fix both before the next batch.
 
@@ -471,11 +479,11 @@ reference can be made.
 
 ## 10. Why the m = 512 runs stop: the convergence test fires on any non-improving sweep
 
-**Added 2026-09-02.** Source read from the tree the binary was built from,
+**[cluster]** **Added 2026-09-02.** Source read from the tree the binary was built from,
 `~/code/OpenMolcas-QICAS_dev/build/External/qcmaquis/src/qcmaquis`, and confirmed
 against `219698`'s scratch, which had not yet been cleaned.
 
-The evidence is preserved in
+**[cluster]** The evidence is preserved in
 `Implementation_data/CopperOx/analysis/dmrg_evidence_219698/` — the QCMaquis log
 (31 kB) and `sweep_energies.csv` — because scratch is cleaned and this is the
 only m = 512 run whose trace survived.
@@ -547,6 +555,13 @@ exactly 0. Instead:
   `50, 100, 200, 512, 512, …`) so the state is well formed before it gets full
   freedom;
 * **and/or lower `alpha_initial`** from its 1e-2 default.
+
+**2026-11-30: the ramp cannot be passed this way.** OpenMolcas reads DMRGSettings lines with a
+list-directed Fortran read (`src/rasscf/qcmaquis_rdinp.F90`), which stops at the first comma, so
+`sweep_bond_dimensions = 64,128,256,512` reaches QCMaquis as `64`. The `28e32o_56oDS` final step
+ran at m = 64 throughout because of this ([`02_copperox_runs.md`](02_copperox_runs.md)). To ramp,
+chain several `&DMRGSCF` steps of growing `max_bond_dimension` instead. QCMaquis restarts from the
+checkpoint and continues the sweep count (array `243696`).
 
 ### Correction: the m = 512 runs are *not* reproducible
 
@@ -717,7 +732,9 @@ read a timing next to `dmrg_sweeps` in `analysis/qicas_report.csv`.
 
 ### The baseline doubles as a node-speed normaliser
 
-The baseline CASSCF is the identical calculation in every run and still takes
+**[cluster]** *This whole section is about the HPC cluster (Slurm jobs, memory, scratch, files there).*
+
+**[cluster]** The baseline CASSCF is the identical calculation in every run and still takes
 7-19 s, tracking the `scf` and `seward` times in the same run. That is node
 speed, a ~2.4x spread between batches. **Absolute wall times are therefore not
 comparable across batches; the ratio to that run's own baseline is.** The plot
@@ -900,7 +917,7 @@ something the project had not measured.
 
 ### `220024` was an accidental repeat of `219703` — so it pins the run-to-run noise
 
-It was named `m50_XXLAS` and ran `Ras2 = 10 0 10 0 10 0 10 0`, i.e. the
+**[cluster]** It was named `m50_XXLAS` and ran `Ras2 = 10 0 10 0 10 0 10 0`, i.e. the
 40-orbital space at m = 50: the same calculation as `219703`, on a different
 node, 25 sweeps against 28.
 
@@ -931,7 +948,7 @@ times — and they agree six orders of magnitude better:
 | `220391` / `219769` | 16 | 50 / 50 | 1448 s / 1298 s | **1.2e-11 eV** | **3.7e-11 eV** |
 | `220390` / `219768` | 8 | 20 / 20 | 950 s / 1060 s | **1.2e-11 eV** | **5.0e-11 eV** |
 
-These were genuinely separate Slurm jobs two days apart (2026-09-02 and -09-04)
+**[cluster]** These were genuinely separate Slurm jobs two days apart (2026-09-02 and -09-04)
 with wall times differing by ±10 %, so the agreement is not a filing accident.
 The wave functions differ a little more than the energies but still negligibly:
 rotated RDMs at 1e-13, orbital entropies at 1e-12, `MO_VECTORS` at 3e-10 (m = 16)
@@ -1127,7 +1144,7 @@ last trustworthy point.
 
 ## 21. `F60` was a broken geometry file, not chemistry
 
-`220567` and `220590` both died at `F60` with `_RC_INPUT_ERROR_` and a CAS the log
+**[cluster]** `220567` and `220590` both died at `F60` with `_RC_INPUT_ERROR_` and a CAS the log
 reported as (8e,4o). The cause was **not** the missing dot in
 `template_files/geoms/Cu2O2_F60xyz` (that was real, and fixed, but it is a second
 defect). The file's coordinates were wrong:
@@ -1152,7 +1169,7 @@ interpolating the diagonals preserves all three C2 axes, all three mirror planes
 and the inversion centre. C2v was never the common symmetry of the scan — it was
 one typo.
 
-Corrected 2026-09-07 in `prep_dir/` and `template_files/geoms/` (which also got
+**[cluster]** Corrected 2026-09-07 in `prep_dir/` and `template_files/geoms/` (which also got
 its extension back). `220595` (23o) and `220594` (29o) then ran clean D2h and
 completed both scans.
 
@@ -1270,7 +1287,7 @@ Wall clock: **3 h 02 m** (m = 16), **7 h 59 m** (m = 32), **5 h 57 m** (m = 64).
 m = 32 is the most expensive of the three because it swept **81** times against
 m = 64's 14 — sweep count, not bond dimension, dominates the cost here.
 
-**No ×-baseline ratio exists for these runs.** Unlike every earlier batch, this
+**[cluster]** **No ×-baseline ratio exists for these runs.** Unlike every earlier batch, this
 workflow **omits the plain CASSCF/CASCI steps entirely** — there are no
 `no_qicas_casSCF`/`no_qicas_casCI` COPY lines in the logs, and only three RASSCF
 blocks instead of four. The energies still work, because the archive lends them
@@ -1409,7 +1426,7 @@ sits 13.95 eV above this reference, in a space it contains.
 
 ### The (16e,14o) window: more energy, a smaller share of its gap
 
-The larger target recovers more in absolute terms. Its QICAS CASCI is 0.559 eV
+**[cluster]** The larger target recovers more in absolute terms. Its QICAS CASCI is 0.559 eV
 below the (8e,8o) one, and its plain CASSCF is 0.985 eV below the (8e,8o)
 CASSCF. But from the same reference it closes a smaller share of *its own* gap,
 and its QICAS CASCI is still 0.608 eV above the (8e,8o) CASSCF. That is one point.
@@ -1443,7 +1460,7 @@ near-inert orbitals are worth 0.985 eV at CASSCF level is not established.
 
 ### Cost: the target CASSCF is now the expensive step
 
-DMRG 5 m 42 s. The two QICAS modules 2 s and 8 s. (8e,8o) CASCI 3 s, CASSCF 7 s.
+**[cluster]** DMRG 5 m 42 s. The two QICAS modules 2 s and 8 s. (8e,8o) CASCI 3 s, CASSCF 7 s.
 (16e,14o) CASCI 1 m 20 s, **CASSCF 9 m 52 s: 56 % of the run**. For the first
 time a target-space CASSCF, not the DMRG, is the largest cost, and QICAS orbitals
 do not shorten it: 25 iterations either way. The plain one took 12 m 03 s on
@@ -1459,7 +1476,7 @@ one. Both now handle per-space names ([`05_tooling.md`](05_tooling.md)).
 
 ## 25. Without symmetry the energy-ordered windows are not the D2h ones — the core cut is safe, the target windows and the top of the reference are not
 
-**2026-09-15, no run yet.** A design check for the nosym (C1) scan prepared in
+**[cluster]** **2026-09-15, no run yet.** A design check for the nosym (C1) scan prepared in
 `prep_dir/` (`Cu2O2_16e14o_F*_cas_nosym.inp`), made on SCF orbital energies
 before submitting. The goal is a workflow with **no `Alter`**, so every window has
 to come out right from `Inactive`/`Ras2` alone. In C1 those slice the SCF orbitals
@@ -1571,7 +1588,7 @@ bases.
 
 ### Two explanations, neither tested
 
-1. **The window.** `Inactive`/`Ras2` count orbitals per irrep from the bottom, so
+1. **[cluster]** **The window.** `Inactive`/`Ras2` count orbitals per irrep from the bottom, so
    the same numbers select different virtuals when every irrep has more of them.
    In the large basis the window ends at very different heights: ag #18 at
    +0.025 Eh, b1u #18 at +0.518, b2u #16 at +0.831, b3g #15 at +1.329 (from the
@@ -1638,7 +1655,7 @@ gap over the six geometries is 3.78 eV for `Ras2 = 62` and 2.20 eV for 48; every
 other value is at most 0.74 eV, and 16 of the 21 are at most 0.54 eV. Only 62
 and 48 stay above 1 eV at every geometry, and 62 is the larger window.
 
-**The chosen window.** `Inactive = 22`, `Ras2 = 62`: **(28e,62o)**, with smallest
+**[cluster]** **The chosen window.** `Inactive = 22`, `Ras2 = 62`: **(28e,62o)**, with smallest
 gaps of 10.81 eV at the bottom and 3.78 eV at the top. `SOCC` is 14 × `2` then
 48 × `0`. All six SCFs have their 72 electrons in the 36 lowest orbitals, so one
 `SOCC` is right everywhere. At F00 it holds every orbital of the D2h (8e,8o) and
@@ -1712,7 +1729,7 @@ And three (16e,14o) target windows:
 * **B1** (`16e14oB1`): `Inactive = 8 3 3 1 7 3 2 1`, `Ras2 = 2 2 3 2 2 0 3 0`.
 * **B2** (`16e14oB2`): `Inactive = 7 3 4 1 7 3 2 1`, `Ras2 = 3 2 3 2 2 0 2 0`.
 
-The families: 29o and 29oop at m = 8/16/32 with tol 1e-2 on A; 29oop m = 16 at
+**[cluster]** The families: 29o and 29oop at m = 8/16/32 with tol 1e-2 on A; 29oop m = 16 at
 1e-8 on A; 29oop m = 16 at 1e-2 on B1 + B2. `230043` is a plain CASSCF of A, B1
 and B2 at F20 on one node (1118 s wall). Its energies equal the in-run baselines
 to 0.0 Eh, so nothing of it is archived.
@@ -1766,7 +1783,7 @@ reference with both is the next test (strategy item 1).
 
 ## 30. A (28e,36o) in-plane reference: target A goes from 41 % to 59–63 % of its gap, the answer settles by m = 32, the profile keeps its shape error
 
-**2026-11-02, jobs `231059`–`231075` (m = 8, 16) and `231173`–`231360`
+**[cluster]** **2026-11-02, jobs `231059`–`231075` (m = 8, 16) and `231173`–`231360`
 (m = 32, 64)**, VTZP D2h, all six geometries, `conv_thresh` 1e-2, 24 runs and 48
 calculations. Inputs are made by `py4qiqas/make_36o_inputs.py`. The reference is
 the `29o` window (`221036`) grown at the top only, and only in the in-plane irreps:
@@ -2031,3 +2048,223 @@ from our eV values at 1 eV = 23.0605 kcal mol⁻¹. Energies are read through
   * The resulting profile, −31 to −38 at F20–F80, is far from [C06]'s CAS(8,8)
     (−11 to −20). The F100 point may be a different local minimum. Check it before
     reading anything off it.
+
+## 33. (28e,32o): the reference m does not move the QICAS orbitals; a DMRG-SCF from HF lies 6.5 eV lower by re-choosing the weakly occupied shell (2026-12-07)
+
+Runs: `244184` (QICAS on a 56oDS reference at m = 16, final DMRG-CI m = 256) and `243994` (DMRG-SCF from HF
+orbitals in the same `Inactive`/`Ras2`, m = 256, the final DMRG-CI's settings). Numbers in
+`analysis/ANO-RCC-VTZP/D2h/28e32o_trajectory.csv`, figure `28e32o_trajectory.png`; inventory in
+`02_copperox_runs.md`.
+
+* **Reference m = 16 vs 64 changes nothing that matters.** The m = 16 reference is 1.6–1.9 eV above the
+  m = 64 one, yet the m = 256 DMRG-CI on its QICAS orbitals is within ±0.07 eV of the m = 64 case at all six
+  geometries, and the two QICAS active spaces overlap at |det S| 0.71–0.93. The profile differs by
+  ≤ 2.3 kcal mol⁻¹, inside the m = 128 → 256 drift of the final step. This repeats §12 (answer decoupled from
+  the reference's m convergence) in the largest target so far, and says the 56o 2-RDM at m = 16 is enough.
+* **The DMRG-SCF baseline lies 0.23–0.24 Eh (6.2–6.7 eV) below the QICAS DMRG-CI, nearly uniformly.** Its
+  profile (+32.8 / +22.3 / +10.3 / +2.9 / −1.9 kcal mol⁻¹, F00…F80) is within 2–6 kcal mol⁻¹ of the CR-CC
+  estimate (34 / 24 / 16 / 8 / 2) and above fp-AFQMC at F00 (29). The QICAS curve (+21.5 at F00) is
+  ~12 kcal mol⁻¹ too flat at F00–F40.
+* **Same strongly correlated core, different correlating shell.** The overlap of the whole active spaces is
+  |det S| ≈ 0 (0.000–0.027), but that is a product of 8 per-irrep factors of 0.5–0.8, with b2u nearly
+  disjoint at F00–F80. Projected onto the QICAS partition, the DMRG-SCF active orbitals have ≤ 0.09 weight on
+  the QICAS inactive. Its ~14 orbitals with occupation 0.3–1.99 lie in the QICAS active space, and 5–8
+  orbital-equivalents of its 16 weakly occupied (≤ 0.04) orbitals are QICAS secondaries. So the 6.5 eV is
+  the energy-optimal choice of the second (4d/3p-like) shell against the entanglement-chosen one.
+  That the DMRG-SCF shell is still Cu 4d / O 3p has not been checked by population analysis.
+* **Reading.** For a double-shell target, QICAS (on this reference) picks the strongly correlated orbitals
+  correctly but not the correlating shell, which carries most of the energy and the profile. The
+  plain-CASSCF-as-yardstick rule of §32 now has a (28e,32o) yardstick, and QICAS closes none of its gap.
+  It is a different measure from the CASCI→CASSCF gap of §24–§31, because the QICAS step here is a DMRG-CI
+  at the same m, not a CASCI.
+
+## 34. (28e,32o) DMRG-CI on HF orbitals: 4.2–5.0 eV above QICAS-CI, with a wrong profile; the HF DMRG-SCF's gain is almost all orbital relaxation (2026-12-07)
+
+Array `249567` (`28e32o_hfDMRGCI`): the `28e32o_hfDMRGSCF` input with `CIONLY`, i.e. the same (28e,32o) window
+(Inactive 7 2 4 0 5 2 2 0, Ras2 6 4 4 4 6 2 4 2) cut from the SCF orbitals, m = 256, no orbital optimisation. It is the
+CASCI-on-SCF corner that makes the three m = 256 (28e,32o) numbers differ in one thing each:
+
+* **QICAS vs HF orbitals, both CI only:** QICAS is lower by 4.19 / 4.23 / 4.31 / 4.52 / 4.75 / 5.02 eV (F00…F100); the gap
+  grows towards side-on peroxo. Likely cause, not checked orbital by orbital: the HF window is an energy slice per irrep and starts without most of the Cu 4d (§33 caveat).
+* **HF CI vs HF DMRG-SCF:** 10.3–12.0 eV. So the DMRG-SCF's 6.2–6.7 eV below QICAS (§33) is orbital relaxation from a
+  start 4–5 eV *worse* than QICAS, not a better starting window.
+* **Profile (each to its own F100):** +2.3 / −7.1 / −11.6 / −11.2 / −7.7 / 0 kcal mol⁻¹: an intermediate (F40–F60) minimum and
+  almost no bis-μ-oxo/peroxo gap, against CR-CC +34 at F00. QICAS-CI (+21.5) and the HF DMRG-SCF (+32.8) both have the right sign;
+  HF CI is the only (28e,32o) series with the wrong shape.
+* It is also 0.35 eV above that m = 16 (28e,56o) reference and 2.1 eV above the m = 64 one, in absolute energy.
+* Cost: 41–59 min each, about the QICAS m = 256 DMRG-CI step (0.8–1.3 h); 13–22 sweeps.
+
+Open: does a DMRG-SCF started from the QICAS orbitals (array `249604`, `28e32o_qicasDMRGSCF`) reach the HF DMRG-SCF minimum, and
+in fewer macro-iterations than 22–121?
+
+
+## 35. (28e,32o) DMRG-SCF from QICAS orbitals reaches the HF DMRG-SCF orbital space (5 of 6 geometries), no faster; m = 128 baselines are 50–70 mEh short and stuck at F60 (2026-12-08)
+
+Runs: array `249604` (`28e32o_qicasDMRGSCF`: `249667`, `249792`, `249793`, `249794`, `249800`, `249604`), serial arrays `5779149` / `5779150`
+(HF DMRG-CI / DMRG-SCF at m = 128), restart test `5778898`. Numbers in `analysis/ANO-RCC-VTZP/D2h/28e32o_trajectory.csv` and
+`28e32o_timings.csv`; inventory in `02_copperox_runs.md`. Overlaps computed inline (|det(C_A S C_Bᵀ)| per irrep, as in §33).
+
+* **Same minimum from both starts.** Started from the m = 64-reference QICAS orbitals, the m = 256 DMRG-SCF converges to the
+  orbital space of the HF-started one: active |det S| 0.998–0.999 (every irrep 1.00), inactive 0.9997–0.9999, the same
+  occupation pattern (5 above 1.99, 10–11 between 0.3 and 1.99, 16 below 0.04). Both are equally far from the QICAS start
+  (|det S| ≈ 0, b2u ≈ 0.01, as in §33). So §33's DMRG-SCF minimum is not an artefact of the HF start.
+* **Its energy is 6.6 / 7.9 / 8.0 mEh (0.18–0.22 eV) lower** at F00 / F20 / F40. In the same space this is the DMRG at m = 256,
+  not the orbitals: a finite-m MPS depends on the active-orbital basis and on its history. It is ~10 % of the m = 128 → 256 shift
+  (50–70 mEh, below), and it varies by 1.4 mEh along F00–F40 (≈ 0.9 kcal mol⁻¹ on the profile). Read the m = 256 DMRG-SCF
+  profiles as ± a few kcal mol⁻¹.
+* **[cluster]** **No saving.** 34 / 64 / 22 macro-iterations against 22 / 26 / 30 from HF; 7.0 / 6.6 / 4.5 h against 5.0 / 4.6 / 7.3 h
+  (different nodes; §13). QICAS orbitals are not a better DMRG-SCF guess for this target, consistent with §33/§34: they
+  share the strongly occupied orbitals but need the whole correlating shell re-chosen.
+* **m = 128 is far from converged for the (28e,32o) target.** On HF orbitals the CI moves 4–10 mEh from m = 128 to 256, the
+  DMRG-SCF 50–69 mEh. F60 is stuck at m = 128 in both (CI +29 mEh, SCF +86 mEh, 131 macro-iterations) while its orbital space
+  matches m = 256 (|det S| 0.99): a stuck MPS, not a wrong orbital solution. The m = 128 DMRG-SCF profile is unusable
+  (F60 above F40). The m = 256 numbers stay the baseline; whether they are converged in m is open.
+* **Restart path verified** (`5778898`): a second &DMRGSCF with `donotdelete = 1` inside DMRGSettings loads the checkpoint,
+  resumes at the next sweep at the previous energy, and `nsweeps` adds to the sweeps already done (`02_copperox_runs.md`, restart test).
+  Chained m ramps on fixed orbitals are now possible without a cold start.
+
+* **Complete array (F60/F80/F100 added 2026-12-08, `249794` / `249800` / `249604`).** F60 and F100 are again in the HF
+  orbital space (|det S| 0.998 / 0.999), 10.7 / 7.8 mEh lower. F80 is the only geometry where the two starts end in
+  different spaces (b2u 0.54, about one orbital; 4.0 mEh lower). Across the six geometries the QICAS-start energy is lower by
+  4.0–10.7 mEh, the spread (6.7 mEh ≈ 4 kcal mol⁻¹) being m = 256 MPS history. The QICAS-start profile is monotonic
+  (+33.6 / +22.2 / +10.1 / +1.1 / +0.45 / 0 kcal mol⁻¹) and has no F80 dip; the HF-start one has one (−1.95). That dip is within
+  this noise, so neither profile settles the shape near F80–F100.
+* **Cost, all six:** 34 / 64 / 22 / 71 / 32 / 27 macro-iterations from QICAS against 22 / 26 / 30 / 27 / 49 / 121 from HF
+  (7.0 / 6.6 / 4.5 / 8.7 / 4.9 / 5.2 h against 5.0 / 4.6 / 7.3 / 5.3 / 7.0 / 12.5 h). Faster at F40, F80 and F100, slower at the
+  other three, 37 h against 41.7 h in total: no systematic saving.
+  The energy settles much earlier than the convergence flag: it stays within 0.1 mEh of its final value from iteration
+  21 / 19 / 15 / 21 / 22 / 12 (QICAS start) against 14 / 15 / 15 / 13 / 18 / 20 (HF start). The long runs (QICAS F20 64, F60 71;
+  HF F100 121) spend 40–100 iterations on the gradient, not the energy. By that measure HF starts settle 3–8 iterations earlier at
+  F00–F60, QICAS starts at F100.
+
+Open: are the m = 256 DMRG-SCF energies converged in m? The m = 512 CI arrays (`249845`, `250645`) answer this for the CI. *They did not: see §36.*
+
+
+## 36. m = 512 still fails, now from a warm m = 256 start; at m = 128 the QICAS orbitals are the better DMRG-SCF start (2026-12-09)
+
+Runs: arrays `249845` / `250645` (m = 512 DMRG-CI warm-started from m = 256, QICAS / HF orbitals; `instructive_fails/`) and serial array
+`5780742` (DMRG-SCF m = 128 from the m = 64-reference QICAS orbitals; `casscf_and_ci_runs/…/28e32o/D2h/`). Numbers in
+`02_copperox_runs.md`, `analysis/ANO-RCC-VTZP/D2h/28e32o_trajectory.csv` and `28e32o_timings.csv`.
+
+* **The m = 512 warm restart loads correctly and fails anyway.** The checkpoint loads, the sweep index carries on, and the first energy is
+  the m = 256 one. Then every job runs **one** sweep. In 11 of 12 jobs the energy jumps up by 35–71 mEh at the 7th two-site update and
+  never recovers. F20 HF leaves the physical sector (−3457.25 Eh) instead. All 12 end 5–312 mEh *above* their m = 256 start, and the
+  §10 termination fires on that non-improving sweep. So the old m = 512 failure (§9, §10, the 243696 cold starts) is not about the cold start:
+  warm, with `alpha_initial` 1e-4, it fails the same way.
+  The m = 64 → 128 restart (`5778898`) had no such jump (largest rise 0.26 mEh).
+  Not checked: why the 7th update, which may be the first bond where the m = 256 MPS was truncated, so the first one m = 512 can grow.
+  **The (28e,32o) m = 256 numbers stay the best available; their m convergence is still open**, and the m256cold steps reproduce
+  them to ≤ 0.5 mEh. The converged m = 256 MPS of all 12 jobs are kept, so a later attempt (`sweep_bond_dimensions` ramp,
+  smaller `alpha`, or m = 384) need not redo m = 256.
+* **At m = 128 the QICAS start beats the HF start on every count.** It ends at the same orbital space: active |det S| 0.98–0.998 against
+  the HF-start m = 128 at F00–F60 and F100, inactive ≥ 0.997, and 0.98–0.997 against the QICAS-start m = 256 at all six geometries.
+  F80 is again the exception (b2u 0.27 against the HF start, as at m = 256 in §35). Against the HF start:
+  * **Lower energy** at every geometry, by 1–38 mEh. The 38 mEh is at F60, where the HF start was stuck (§35); from QICAS orbitals
+    F60 is not stuck.
+  * **Fewer macro-iterations** at 5 of 6 geometries: 23/18/30/38/48/21 against 31/41/33/131/35/26.
+  * **[cluster]** **Less time**: 16.8 h against 22.9 h. Both arrays ran on the same serial partition, so this time comparison is fairer than the
+    m = 256 one of §35.
+  * **A monotonic profile**, +43.6 / +28.1 / +22.2 / +9.3 / +5.2 / 0 kcal mol⁻¹. The HF-start m = 128 profile is unusable (§35).
+  It still lies 46–65 mEh above the QICAS-start m = 256, so the m = 128 profile is ~10 kcal mol⁻¹ too steep at F00 and F40 (+43.6 vs
+  +33.6, +22.2 vs +10.1), and is not a substitute.
+* **Reading.** At m = 256 the two starts were a wash (§35). At m = 128, where the MPS is easier to trap, starting from the QICAS orbitals
+  avoids the trap the HF start fell into at F60 and saves ~25 % of the cost. That is one array per start, so it is a pattern to recheck,
+  not a rule. The case for QICAS orbitals as a DMRG-SCF guess for this target is therefore robustness at low m, not speed at m = 256.
+
+
+## 37. m = 1024 from the same warm m = 256 start fails worse, and goes sub-variational mid-sweep (2026-12-09)
+
+Runs: array `252031` (m = 1024 DMRG-CI on the QICAS orbitals, warm-started from an in-job m = 256 cold step, `ietl_jcd_maxiter = 30`;
+F00–F60 in `instructive_fails/`, F80/F100 cancelled during their m = 256 step). Numbers in `02_copperox_runs.md`.
+
+* **Same failure point as m = 512 (§36).** The checkpoint loads, the sweep index carries on, and the first six two-site updates give
+  the m = 256 energy. At the **7th update** the energy rises by 59–63 mEh at all four geometries, as for m = 512. The run then stops
+  after **one** sweep, the §10 termination, so the 30-sweep budget is never used. Each job took 1.4–1.8 h in total.
+* **Final energies are 42–397 mEh above the m = 256 start**: F00 +143, F20 +42, F40 +98, F60 +397.
+* **New at m = 1024: the energy goes below the m = 256 value in mid-sweep, which a correct variational sweep cannot do.** The lowest
+  values are −4445.9 (F00), −3455.95 (F20), −3467.0 (F40) and −3464.7 (F60) Eh, against ≈ −3455.6 Eh. Values like these mean the warm
+  restarted state, or its environments, are corrupt, so this is a defect in the restart with a bond-dimension increase, not slow
+  convergence. The m = 512 logs (§36) never go below the start. The defect grows with the jump in m.
+* **`ietl_jcd_maxiter = 30` made no difference.** It was in effect (`props.h5` lists it, with m 1024 and nsweeps 30), so the
+  Jacobi-Davidson cap of §36 is ruled out as the cause.
+* **The m256cold steps reproduce the m = 512 jobs' m = 256 energies** (identical at F20–F60, 0.14 mEh lower at F00).
+* **Reading.** With this QCMaquis (3.1.3/3.1.4 nag-compiler-fix build) and OpenMolcas interface, a warm restart that raises m from 256 is
+  unusable for (28e,32o), and m = 64 → 128 (`5778898`) worked only because that jump is small, or because nothing was truncated
+  there. To get larger m: start cold at that m, or grow m within one run (`sweep_bond_dimensions` ramp, no reload). Open: whether a
+  small system (e.g. O2) shows the same sub-variational dip on a 256 → 1024 restart, which would separate a code bug from this system.
+
+## 38. Cold m = 512 with no Jacobi-Davidson cap gets further, then breaks at the same update; every m ≥ 512 failure is at the 7th update (2026-12-09)
+
+Runs: array `252095` (cold m = 512 DMRG-CI on the QICAS orbitals, the `243696` m = 512 settings plus `ietl_jcd_maxiter = 10000`).
+F00 `252096` and F20 `252097` finished and are in `instructive_fails/`. F40/F60 were cancelled in sweeps 0–1 and F80/F100 while pending
+(user). `props.h5` confirms m 512 and `ietl_jcd_maxiter 10000`.
+
+* **Without the cap, Jacobi-Davidson converges every update in 20–90 iterations** (none unconverged). So the old cap of 10 cut most
+  updates short, but lifting it does not fix m = 512.
+* **The runs get further than the capped cold m = 512 of `243696` (1–2 sweeps).** F00 ran 5 sweeps, F20 4, with sweep energies falling
+  normally. F00's sweep 3 ended at −3455.61828 Eh, **5.8 mEh below its m = 256** (−3455.61246): the first m = 512 below m = 256 in
+  (28e,32o). F20's best (sweep 2, −3455.61015) was still 18.7 mEh above its m = 256 (−3455.62883).
+* **Then each breaks at the 7th two-site update (microiteration 6, sites 6–7) of a later sweep.** Updates 1–6 leave the energy unchanged,
+  and JD converges normally at the break (43–57 iterations).
+  * F00, sweep 4: the energy drops 1.59 Eh in that one update, sub-variationally, and the sweep ends at −3457.62 Eh. The reported
+    final energy is −3455.43999 Eh, **+172 mEh** above m = 256.
+  * F20, sweep 3: the energy rises 26.5 mEh at that update and stays. Final −3455.58544 Eh, **+43 mEh**.
+  * Both runs then stop on the non-improving sweep (§10).
+* **Every m ≥ 512 failure so far breaks at this same update:** warm m = 512 (§36, 12 jobs, QICAS and HF orbitals), warm m = 1024 (§37),
+  and now cold m = 512. So the cause is not the cold start, the noise, the JD cap or the jump in m. In the default orbital order
+  (`props.h5`: `orbital_order` 1…32, `site_types` 0×6, 1×4, 2×4, 3×4, 4×6, 5×2, 6×4, 7×2), **site 6 is the first orbital of the
+  second irrep**, so microiteration 6 is the first update fully past the first irrep boundary.
+* **Reading (not yet checked):** something at that bond (the symmetry-block structure of the bond between the first two irreps)
+  goes wrong once m is large, and a non-orthonormal or inconsistent environment there would also explain the sub-variational
+  energies. Next checks: the bond dimension and sector count at bonds 5–7 across sweeps (checkpoint MPS of `252096`), and a run
+  with a different `orbital_order` (irreps interleaved, or Fiedler) to see whether the break moves with the boundary.
+
+## 39. Fiedler ordering fixes m = 512 at F20–F100, and at m = 256 the order alone moves the energy by up to 23 mEh; F00's Fiedler order traps the DMRG (2026-12-11)
+
+Runs: arrays `252611` (cold m = 512 DMRG-CI on the QICAS orbitals, `Fiedler=ON`, `ietl_jcd_maxiter = 10000`) and `5783546`
+(the same at m = 256, serial). F20–F100 of both are filed under `qicas_runs/…/28e32o/D2h/28e56o/`, both F00 in `instructive_fails/`.
+Numbers and job ids are in `02_copperox_runs.md`. "Default" below means the archived default-order m = 256 (`243696`/`243708`).
+
+| F | m256 default / Eh | m256 Fiedler − default / mEh | m512 Fiedler − m256 Fiedler / mEh | m512 Fiedler − default / mEh |
+|---|---|---|---|---|
+| F00 | −3455.61239 | **+100.0** (stuck, killed) | −99.1 | **+0.9** (stuck) |
+| F20 | −3455.62883 | −23.1 | −6.0 | −29.1 |
+| F40 | −3455.63918 | −17.6 | −6.5 | −24.2 |
+| F60 | −3455.64597 | −0.8 | −13.8 | −14.6 |
+| F80 | −3455.64908 | −11.3 | −7.8 | −19.1 |
+| F100 | −3455.64660 | −15.7 | −5.2 | −20.9 |
+
+* **The §38 break is gone with Fiedler order.** None of the 10 completed Fiedler runs (5 at m = 512, 5 at m = 256) has an energy
+  jump > 1 mEh after the guess, and no energy anywhere falls below the converged value by more than ~1 mEh. All ended
+  on the convergence test after 10–24 sweeps, with `_RC_ALL_IS_WELL_`. So the failure of §36–§38 was tied to the default
+  order (irrep-blocked, break at the first irrep boundary), not to m = 512 as such.
+* **At m = 256 the order alone moves the energy by 11–23 mEh** (F20, F40, F80, F100). The archived default-order m = 256 points
+  are therefore not just short of m convergence, they are short in a way that depends on the order, by up to 14 kcal mol⁻¹.
+  F60 gains only 0.8 mEh from the order. It then gains the most from m (13.8 mEh), so its m = 256 Fiedler point is probably trapped too.
+* **m = 512 Fiedler lies 5–14 mEh below m = 256 Fiedler**, so even with a good order the CI is not converged in m at 512.
+* **The profile at fixed QICAS orbitals is not converged.** Relative to F100, in kcal mol⁻¹, F20/F40/F60/F80 are:
+  * default m = 256: +11.2 / +4.7 / +0.4 / −1.6;
+  * Fiedler m = 256: +6.5 / +3.4 / +9.7 / +1.2;
+  * Fiedler m = 512: +6.0 / +2.6 / +4.3 / −0.4.
+
+  The relative energies move by 5–9 kcal mol⁻¹ with order and m, and the m = 512 profile is not monotonic. The DMRG-CI on QICAS
+  orbitals was already 6 eV above the DMRG-SCF (§33), so this series is a test of the DMRG, not a profile to quote.
+* **F00 is the exception: its Fiedler order traps the DMRG at both m.** OpenMolcas takes the order from the mutual information of
+  a QCMaquis starting-guess run (m = 320, 4 sweeps, default order). At F00 that guess itself is fine: −3455.6157 Eh, already 3.3 mEh
+  *below* the default m = 256. The Fiedler order it gives, however, is unlike the other five geometries. It starts
+  `30,13,14,29,12,28,…`, against `18,31,32,17,25/26,…` at F20–F100. In that order:
+  * **[cluster]** m = 256 converged in 16 sweeps to −3455.51240 Eh, 100 mEh above default. The job was then killed (`rc=-9`) while measuring
+    the 1-RDM (MaxRSS 298 GB against a 250G request; sacct still says `COMPLETED 0:0`), so it wrote no `.h5`.
+  * m = 512 crept down for 30 sweeps (8.1 h) to −3455.61152 Eh, **0.9 mEh above default m = 256**. By the matched-m rule
+    (README) a larger m above a smaller m is stuck, so it is not accepted.
+* **Reading.** For (28e,32o) on these orbitals, the orbital order matters as much as m between 256 and 512. Fiedler is the working
+  order at 5 of 6 geometries. To close F00: run m = 512 (and m = 256) with an explicit `orbital_order` taken from a neighbouring
+  geometry (F20's), or redo the Fiedler step from a longer/larger guess. Any m = 1024 attempt should be cold and Fiedler-ordered,
+  never a warm restart (§37).
+
+### 16e14o from the in-plane (28e,29o) reference at m = 64 (`252654`/`252655`, 2026-12-09/10)
+
+Target A on `29o`, tol 1e-2, the §29 recipe at m = 64. It closes **41.3 / 42.0 / 41.6 / 41.3 / 40.1 / 42.6 %** of the CASCI→CASSCF gap
+(F00…F100), against 41.5 / 41.9 / 41.3 / 41.0 / 39.8 / 42.4 % at m = 16 (§29). Larger m buys ≤ 0.3 points: in 29o the answer is
+settled by m = 16, as §30 found for 36o by m = 32. QICAS → CASSCF reproduces the plain CASSCF exactly at F00–F80. At F100 it ends
+**1.27 mEh below** it, a slightly different CASSCF minimum (the F100 baseline is the §20 trouble spot again, here only mildly).

@@ -1,5 +1,7 @@
 # Cost table: DMRG-CI + QICAS + CASCI against CASSCF (O2 and Cu2O2)
 
+> Lines marked **[cluster]** refer to the HPC cluster (Slurm, its file system and paths); see the legend in [README](README.md#cluster-label). On other machines (Windows included) those paths, scripts and queues do not exist.
+
 Built 2026-12-11. This is the first step toward a more complete and accurate cost table
 for `\paragraph*{Calibrated.}` (Sec. "Computational cost" of
 `LaTeX_projects/QICAS_implementation_paper/main.tex`).
@@ -25,7 +27,7 @@ It writes `cost_runs.csv` (one row per run and target, every step time, log path
   left out of both columns.
 * **Route** = reference DMRG-CI (sweeps + 2-RDM) + `&QICAS` + CASCI on the QICAS
   orbitals in the target space. For (28e,32o) the CASCI is a DMRG-CI at m = 256.
-* **CASSCF** = plain CASSCF on HF orbitals in the same target space. For (28e,32o)
+* **[cluster]** **CASSCF** = plain CASSCF on HF orbitals in the same target space. For (28e,32o)
   it is DMRG-SCF at m = 256. **own baseline** counts the runs that computed it in the same
   job. The others borrow the median baseline of the same system, basis, symmetry,
   target, geometry and spin from other jobs, so their ratio mixes two nodes.
@@ -41,8 +43,8 @@ not read at all (e.g. O2 `222556`, the (20e,18o) QICAS CASSCFs stopped by hand, 
 20 killed (40e,60o) jobs).
 
 **Caveats for the paper.**
-* **For the paper's discussion (see `10_paper_methods_open_points.md`, cost-table section):** wall times vary between nodes by up to ~2.4× (the same (8e,8o) CASSCF takes 7–19 s, findings §13). 27 of the 76 groups have no in-job CASSCF and 2 have one for only some runs. Their ratios mix two nodes. These are mostly the large-target groups ((20e,18o), (28e,32o), (16e,14o) on 36o/42o/60o/62o, (8e,8o) on 80o).
-* Wall times are not comparable across batches: the same (8e,8o) CASSCF takes 6–29 s
+* **[cluster]** **For the paper's discussion (see `10_paper_methods_open_points.md`, cost-table section):** wall times vary between nodes by up to ~2.4× (the same (8e,8o) CASSCF takes 7–19 s, findings §13). 27 of the 76 groups have no in-job CASSCF and 2 have one for only some runs. Their ratios mix two nodes. These are mostly the large-target groups ((20e,18o), (28e,32o), (16e,14o) on 36o/42o/60o/62o, (8e,8o) on 80o).
+* **[cluster]** Wall times are not comparable across batches: the same (8e,8o) CASSCF takes 6–29 s
   depending on the node (findings §13). The ratio against a run's *own* baseline is
   the robust number, so prefer the rows where own baseline = N.
 * Cu2O2 (16e,14o) on (28e,29o) pools the in-plane `29o` and out-of-plane `29oop`
@@ -223,7 +225,7 @@ while a CASSCF macro-iteration needs 6.4 and 3.7. Medians of the measured K's:
 | (16e,14o) | (28e,29o) | 8/16/32 | **2.25 / 1.99 / 2.07** | 11.8 | 2.25 / 1.99 / 2.25 |
 | (16e,14o) | (28e,36o) | 8/16 | **1.16 / 1.02** | 6.5 | 1.02 / 1.02 |
 
-The (20e,18o) runs have no CASSCF in the same job and no Davidson counts for their
+**[cluster]** The (20e,18o) runs have no CASSCF in the same job and no Davidson counts for their
 CASSCF here, so they are not in the fit. Their measured ratio is 9–12 on (36e,42o) and 5.5–8.7 on (40e,60o), on another node.
 That is consistent with the bound below, and far from the paper's ~30.
 

@@ -1,0 +1,153 @@
+Summary folder map
+Folders shown down to depth 3; individual files listed down to depth 2.
+Deeper contents are summarised as (folders, files, size). Full listing: folder_map.txt
+
+Implementation_data_27Nov2026/  (7183 folders, 37933 files, 5.9 GB)
++-- NiCl2PH3/  (359 folders, 2181 files, 869.1 MB)
+|   +-- Ni15_S_fwd.slurmerr
+|   +-- Ni15_S_fwd.slurmout
+|   +-- Ni15_TA1_fwd.slurmerr
+|   +-- Ni15_TA1_fwd.slurmout
+|   +-- Ni15_TA2_fwd.slurmerr
+|   +-- Ni15_TA2_fwd.slurmout
+|   +-- Ni15_TB1_fill156.slurmerr
+|   +-- Ni15_TB1_fill156.slurmout
+|   +-- Ni15_TB1_fill172.slurmerr
+|   +-- Ni15_TB1_fill172.slurmout
+|   +-- Ni15_TB1_fwd.slurmerr
+|   +-- Ni15_TB1_fwd.slurmout
+|   +-- Ni15_TB2_fwd.slurmerr
+|   +-- Ni15_TB2_fwd.slurmout
+|   +-- Ni_TS_down.slurmerr
+|   +-- Ni_TS_down.slurmout
+|   +-- Ni_TS_up.slurmerr
+|   +-- Ni_TS_up.slurmout
+|   +-- Ni_TSB2_up.slurmerr
+|   +-- Ni_TSB2_up.slurmout
+|   +-- NiC10H10.slurmerr
+|   +-- NiC10H10.slurmout
+|   +-- NiCl2PH3_16e13o_base_0.slurmerr
+|   +-- NiCl2PH3_16e13o_base_0.slurmout
+|   +-- NiCl2PH3_16e13o_base_1.slurmerr
+|   +-- NiCl2PH3_16e13o_base_1.slurmout
+|   +-- NiCl2PH3_16e13o_base_2.slurmerr
+|   +-- NiCl2PH3_16e13o_base_2.slurmout
+|   +-- NiCl2PH3_16e13o_base_3.slurmerr
+|   +-- NiCl2PH3_16e13o_base_3.slurmout
+|   +-- NiCl2PH3_16e13o_base_4.slurmerr
+|   +-- NiCl2PH3_16e13o_base_4.slurmout
+|   +-- NiCl2PH3_16e13o_base_5.slurmerr
+|   +-- NiCl2PH3_16e13o_base_5.slurmout
+|   +-- NiCl2PH3_16e13o_base_6.slurmerr
+|   +-- NiCl2PH3_16e13o_base_6.slurmout
+|   +-- NiCl2PH3_16e13o_base_7.slurmerr
+|   +-- NiCl2PH3_16e13o_base_7.slurmout
+|   +-- NiCl2PH3_16e13o_base_8.slurmerr
+|   +-- NiCl2PH3_16e13o_base_8.slurmout
+|   +-- NiCl2PH3_16e13o_base_9.slurmerr
+|   +-- NiCl2PH3_16e13o_base_9.slurmout
+|   +-- NiCl2PH3_16e13o_base_nosym_0.slurmerr
+|   +-- NiCl2PH3_16e13o_base_nosym_0.slurmout
+|   +-- NiCl2PH3_16e13o_base_nosym_1.slurmerr
+|   +-- NiCl2PH3_16e13o_base_nosym_1.slurmout
+|   +-- NiCl2PH3_16e13o_base_nosym_2.slurmerr
+|   +-- NiCl2PH3_16e13o_base_nosym_2.slurmout
+|   +-- NiCl2PH3_16e13o_base_nosym_3.slurmerr
+|   +-- NiCl2PH3_16e13o_base_nosym_3.slurmout
+|   +-- NiCl2PH3_16e13o_base_nosym_4.slurmerr
+|   +-- NiCl2PH3_16e13o_base_nosym_4.slurmout
+|   +-- NiCl2PH3_16e13o_base_nosym_5.slurmerr
+|   +-- NiCl2PH3_16e13o_base_nosym_5.slurmout
+|   +-- NiCl2PH3_16e13o_base_nosym_6.slurmerr
+|   +-- NiCl2PH3_16e13o_base_nosym_6.slurmout
+|   +-- NiCl2PH3_16e13o_base_nosym_7.slurmerr
+|   +-- NiCl2PH3_16e13o_base_nosym_7.slurmout
+|   +-- NiCl2PH3_16e13o_base_nosym_8.slurmerr
+|   +-- NiCl2PH3_16e13o_base_nosym_8.slurmout
+|   +-- NiCl2PH3_16e13o_base_nosym_9.slurmerr
+|   +-- NiCl2PH3_16e13o_base_nosym_9.slurmout
+|   +-- NiCl2PH3_16e13o_follow_nosym.slurmerr
+|   +-- NiCl2PH3_16e13o_follow_nosym.slurmout
+|   +-- NiCl2PH3_16e13o_trip_0.slurmerr
+|   +-- NiCl2PH3_16e13o_trip_0.slurmout
+|   +-- NiCl2PH3_16e13o_trip_1.slurmerr
+|   +-- NiCl2PH3_16e13o_trip_1.slurmout
+|   +-- NiCl2PH3_16e13o_trip_2.slurmerr
+|   +-- NiCl2PH3_16e13o_trip_2.slurmout
+|   +-- NiCl2PH3_16e13o_trip_3.slurmerr
+|   +-- NiCl2PH3_16e13o_trip_3.slurmout
+|   +-- NiCl2PH3_16e13o_trip_4.slurmerr
+|   +-- NiCl2PH3_16e13o_trip_4.slurmout
+|   +-- NiCl2PH3_16e13o_trip_5.slurmerr
+|   +-- NiCl2PH3_16e13o_trip_5.slurmout
+|   +-- NiCl2PH3_16e13o_trip_6.slurmerr
+|   +-- NiCl2PH3_16e13o_trip_6.slurmout
+|   +-- NiCl2PH3_16e13o_trip_7.slurmerr
+|   +-- NiCl2PH3_16e13o_trip_7.slurmout
+|   +-- NiCl2PH3_16e13o_trip_8.slurmerr
+|   +-- NiCl2PH3_16e13o_trip_8.slurmout
+|   +-- NiCl2PH3_16e13o_trip_9.slurmerr
+|   +-- NiCl2PH3_16e13o_trip_9.slurmout
+|   +-- NiCl2PH3_16e13o_trip_follow_nosym.slurmerr
+|   +-- NiCl2PH3_16e13o_trip_follow_nosym.slurmout
+|   +-- NiCl2PH3_16e13o_trip_nosym_0.slurmerr
+|   +-- NiCl2PH3_16e13o_trip_nosym_0.slurmout
+|   +-- NiCl2PH3_16e13o_trip_nosym_1.slurmerr
+|   +-- NiCl2PH3_16e13o_trip_nosym_1.slurmout
+|   +-- NiCl2PH3_16e13o_trip_nosym_2.slurmerr
+|   +-- NiCl2PH3_16e13o_trip_nosym_2.slurmout
+|   +-- NiCl2PH3_16e13o_trip_nosym_3.slurmerr
+|   +-- NiCl2PH3_16e13o_trip_nosym_3.slurmout
+|   +-- NiCl2PH3_16e13o_trip_nosym_4.slurmerr
+|   +-- NiCl2PH3_16e13o_trip_nosym_4.slurmout
+|   +-- NiCl2PH3_16e13o_trip_nosym_5.slurmerr
+|   +-- NiCl2PH3_16e13o_trip_nosym_5.slurmout
+|   +-- NiCl2PH3_16e13o_trip_nosym_6.slurmerr
+|   +-- NiCl2PH3_16e13o_trip_nosym_6.slurmout
+|   +-- NiCl2PH3_16e13o_trip_nosym_7.slurmerr
+|   +-- NiCl2PH3_16e13o_trip_nosym_7.slurmout
+|   +-- NiCl2PH3_16e13o_trip_nosym_8.slurmerr
+|   +-- NiCl2PH3_16e13o_trip_nosym_8.slurmout
+|   +-- NiCl2PH3_16e13o_trip_nosym_9.slurmerr
+|   +-- NiCl2PH3_16e13o_trip_nosym_9.slurmout
+|   +-- NiCl2PH3_16e13o_w5323_0.slurmerr
+|   +-- NiCl2PH3_16e13o_w5323_0.slurmout
+|   +-- NiCl2PH3_16e13o_w5323_1.slurmerr
+|   +-- NiCl2PH3_16e13o_w5323_1.slurmout
+|   +-- NiCl2PH3_16e13o_w5323_2.slurmerr
+|   +-- NiCl2PH3_16e13o_w5323_2.slurmout
+|   +-- NiCl2PH3_16e13o_w5323_3.slurmerr
+|   +-- NiCl2PH3_16e13o_w5323_3.slurmout
+|   +-- NiCl2PH3_16e13o_w5323_4.slurmerr
+|   +-- NiCl2PH3_16e13o_w5323_4.slurmout
+|   +-- NiCl2PH3_16e13o_w5323_5.slurmerr
+|   +-- NiCl2PH3_16e13o_w5323_5.slurmout
+|   +-- NiCl2PH3_16e13o_w5323_6.slurmerr
+|   +-- NiCl2PH3_16e13o_w5323_6.slurmout
+|   +-- NiCl2PH3_16e13o_w5323_7.slurmerr
+|   +-- NiCl2PH3_16e13o_w5323_7.slurmout
+|   +-- NiCl2PH3_16e13o_w5323_8.slurmerr
+|   +-- NiCl2PH3_16e13o_w5323_8.slurmout
+|   +-- NiCl2PH3_16e13o_w5323_9.slurmerr
+|   +-- NiCl2PH3_16e13o_w5323_9.slurmout
+|   +-- NiCl2PH3_24e18o_base_nosym_5.slurmerr
+|   +-- NiCl2PH3_24e18o_base_nosym_5.slurmout
+|   +-- NiCl2PH3_24e18o_base_nosym_9.slurmerr
+|   +-- NiCl2PH3_24e18o_base_nosym_9.slurmout
+|   +-- Slurm_sbatch.log
+|   +-- analysis/  (5 folders, 88 files, 5.4 MB)
+|   |   \-- ANO-RCC-VDZP/  (4 folders, 88 files, 5.4 MB)
+|   +-- casscf_and_ci_runs/  (338 folders, 1656 files, 636.8 MB)
+|   |   \-- ANO-RCC-VDZP/  (337 folders, 1656 files, 636.8 MB)
+|   +-- follow_guess/  (0 folders, 10 files, 175.3 MB)
+|   |   \-- [10 files]
+|   +-- instructive_fails/  (6 folders, 36 files, 49.4 MB)
+|   |   +-- NiCl2PH3_02_ang172_16e15o_TB1_fwd_233308/  (1 folders, 7 files, 33.0 MB)
+|   |   +-- NiCl2PH3_04_ang156_16e13o_trip_232635/  (1 folders, 12 files, 6.3 MB)
+|   |   \-- NiCl2PH3_10_ang108_16e13o_trip_232631/  (1 folders, 17 files, 10.1 MB)
+|   +-- NiCl2PH3_2_scan/  (0 folders, 11 files, 7.3 KB)
+|   |   \-- [11 files]
+|   +-- prep_dir/  (0 folders, 246 files, 483.6 KB)
+|   |   \-- [246 files]
+|   \-- scf_runs/  (3 folders, 3 files, 1.1 MB)
+|       \-- Ni-Cl-P-ANO-RCC-VTZP_H-ANO-RCC-VDZP/  (2 folders, 3 files, 1.1 MB)
