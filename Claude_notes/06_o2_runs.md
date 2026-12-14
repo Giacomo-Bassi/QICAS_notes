@@ -521,6 +521,16 @@ first submitted as `249671`/`249672` with the script defaults, cancelled before 
       run of it is on disk in either snapshot, and its scan folder is
       triplet-only. The same holds for 26o m8 tol1e-2.
 
+19. **[cluster]** **Submitted 2026-12-14: `scan_8e6o_ref12e32o_m32` repeated with entropy ordering in QICAS**
+    (singlet array `253905`, triplet `253906`, `QICAS.molcas_O2geom_array_HM.slurm`, tasks 0–29 %10, overridden on
+    the command line to the original scan's 8 CPUs / 20 GB / 5:55, httc_high_mem / httc_light_HM).
+    Templates `prep_dir/O2_qicas_<spin>_act8r32m32ent.inp` are the `act8r32m32` ones with the `&QICAS` line `HYBR`
+    (hybrid reordering before and at every iteration) replaced by `INITord NONE` + `ITMOde ENTROPY`
+    (no reordering before the minimiser, `order_orbitals_by_entropy` at every iteration). Everything else is the same:
+    reference, m = 32, tol 1e-8, target, baselines. One variable changes. Runs are `O2_qicas_<spin>_act8r32m32ent_<geom>_<jobid>`;
+    once sorted, file as a sibling of `scan_8e6o_ref12e32o_m32` with an ordering tag. Compare with item 15. No DMRG-CI on
+    the new QICAS orbitals (`qicasorb_dmrgCI_*`) is set up yet.
+
 ### Iteration scans (2026-09-29/30, `iterscan_*`)
 
 **[cluster]** These were never in this file. Each one takes one geometry (r = 1.2075 Å) and one
