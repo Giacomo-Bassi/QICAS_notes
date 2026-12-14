@@ -46,6 +46,20 @@ cluster-specific statement the same way.**
 | [`source_code/To_check_on_the_code.md`](source_code/To_check_on_the_code.md) | **open items only**: unanswered questions about what `src/qicas` assumes; settled items are deleted (restrictions move to `Known_limitations.md`) |
 | [`source_code/Known_limitations.md`](source_code/Known_limitations.md) | what `&QICAS` does not support (e.g. Fiedler-ordered references) and how to stay clear of it |
 
+**[cluster]** 2026-12-14. **Cold m = 1024 default-order array `253319` done: failed at 5 of 6 geometries** (sub-variational
+drops starting at microiteration 10, the next irrep boundary after §38's microiteration 6). F60 is usable (−3455.66411 Eh,
+3.6 mEh below Fiedler m = 512). Findings §40; F60 in `scan_ref64/CI_m1024cold/`, the rest in `instructive_fails/`, scratch cleaned.
+Next m = 1024 should be cold and Fiedler-ordered.
+
+**[cluster]** 2026-12-11 (evening). **Submitted: cold m = 1024 DMRG-CI in default order with `ietl_jcd_maxiter = 10000`, all six
+geometries, array `253319`** (`28e32o_qicasCI_m1024cold`, httc_high_mem, 600G). It tests whether the 7th-update break of every
+default-order m ≥ 512 run (§36–§38) also hits a cold m = 1024 ([`02_copperox_runs.md`](02_copperox_runs.md)).
+
+**[cluster]** 2026-12-11 (later). **The (28e,32o) `qicas_runs/…/28e56o/` and `casscf_and_ci_runs/…/28e32o/D2h/` trees now have
+one folder per line of the trajectory plot**, the CI-only reruns nested as `scan_ref64/CI_*/` and `scan_ref16/CI_m256/` under the reference/QICAS jobs whose orbitals they use (6 baseline folders unchanged). A job feeding two lines is hard-linked into both. The two
+(28e,32o) plot scripts and four input generators are updated, and the output is unchanged. Map and caveats:
+[`05_tooling.md`](05_tooling.md#scan-subfolders-in-the-28e32o-trees-one-folder-per-plotted-line-2026-12-11).
+
 **[cluster]** 2026-12-11. **CopperOx: the Fiedler arrays and the (16e,14o) m = 64 batch are checked, filed and analysed** (findings §39,
 [`02_copperox_runs.md`](02_copperox_runs.md)). **Fiedler order fixes the m = 512 break at F20–F100.** All five converged cleanly,
 15–24 mEh below the default-order m = 256. **At m = 256 the order alone moves the energy by 11–23 mEh** (`5783546`), and m = 512 gains

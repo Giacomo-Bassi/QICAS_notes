@@ -20,6 +20,45 @@ scan's `analysis/`.
 | `sort_results.sh` | Files a finished run into `reference_runs/`, `qicas_runs/` and `casscf_and_ci_runs/`, under its basis set, space and symmetry. The analysis reads only what it filed. Since 2026-11-09 it strips the unread bulk from every `.h5` it files and hard-links the copies it puts into a second or third tree ([below](#a-slim-archive-archive_slimpy-2026-11-09)). Since 2026-11-30 it also files a `<t>_qicas_dmrgCI.h5` (DMRG-CI on the QICAS orbitals, `28e32o_56oDS`) with its QICAS set; `qicas_report.py` does not read it yet. |
 | `archive_slim.py` | `strip`: drops `CI_VECTORS` and `integrals_binary` from archived `.h5` files after checking everything else is unchanged. `link`: hard-links byte-identical files. [Own section](#a-slim-archive-archive_slimpy-2026-11-09). |
 
+## Scan subfolders in the (28e,32o) trees: one folder per plotted line (2026-12-11)
+
+The runs in `qicas_runs/ANO-RCC-VTZP/28e32o/D2h/28e56o/` and `casscf_and_ci_runs/ANO-RCC-VTZP/28e32o/D2h/` sit one level deeper,
+in **one folder per line of `28e32o_trajectory.png`**, holding exactly that line's F00…F100 points. When one job feeds
+two lines (`243696`–`243700`: m = 128 and m = 256; `243708` and the `244184` family: reference and m = 256 CI), its run folder appears
+in both scan folders. **Each copy holds only its own line's files**, and every file still exists exactly once:
+* the logs (`.log`, `.QCMaquis.log`, `run_scripts.log`) are hard-linked into both copies, because they are the run's record and
+  the plots read energies from them;
+* `_dmrgCI_m128.h5` / `_dmrgCI_m256.h5` (and their `Ortho_energy_set_*.png`) are only in the matching CI folder;
+* the QICAS orbitals `.28e32o_qicas.h5` (and the reference PNG) are only in `scan_ref64/` / `scan_ref16/` themselves.
+
+**Nested by orbital source (2026-12-11, later).** In the qicas tree a `scan_ref*/` folder holds the jobs that *made* the QICAS
+orbitals (SCF → (28e,56o) reference DMRG → QICAS → `.28e32o_qicas.h5`). Under it, one `CI_*/` folder per CI-only rerun on those fixed
+orbitals (only m or the orbital order changes; each CI log reads a staged copy named after the `scan_ref*` job id):
+
+```
+28e56o/
+  scan_ref64/            reference m = 64 + QICAS orbitals; plotted: ref_dmrgCI. F00 243708, F20–F100 241940 family
+                         (+ their first final CI, `_dmrgCI.h5`, asked m = 512 but ran m = 64: unplotted, only copy)
+    CI_m128/             28e32o_qicas_dmrgCI_m128        F00 5780277, F20–F100 243696–243700
+    CI_m256/             28e32o_qicas_dmrgCI_m256        F00 243708 (made its own orbitals too), F20–F100 243696–243700
+    CI_m256fiedler/      28e32o_qicas_dmrgCI_m256fiedler F20–F100 5783546 (F00 in instructive_fails/)
+    CI_m512fiedler/      28e32o_qicas_dmrgCI_m512fiedler F20–F100 252611  (F00 in instructive_fails/)
+    CI_m1024cold/        28e32o_qicas_dmrgCI_m1024cold   F60 253443 only (default order; F00/F20/F40/F80/F100 of 253319 in instructive_fails/)
+  scan_ref16/            reference m = 16 + its own QICAS orbitals; plotted: ref_dmrgCI@ref16. 244184 family
+    CI_m256/             28e32o_qicas_dmrgCI_m256@ref16  244184 family
+```
+
+| baseline tree | folder | runs |
+|---|---|---|
+| casscf | `scan_{hfDMRGCI,hfDMRGSCF,qicasDMRGSCF}_m{128,256}/` (one per baseline line) | one array each |
+
+Unplotted steps stay where their job is, for example the m = 64 CI of `241940` in `scan_ref64/` and the failed m = 512 of `243696`.
+`plot_28e32o_trajectory.py` / `plot_28e32o_timings.py` search recursively and read each run name once. Their output is unchanged by
+the regrouping: the trajectory CSV is byte-identical, and the timings CSV has the same rows. `make_28e32o_{m512_warm,m512cold,m1024,fin512}_inputs.py`
+find the copy of a run that holds `.28e32o_qicas.h5` (`run_dir()`, always in `scan_ref64/`). **The generic tools still assume the flat depth** (`sort_results.sh`,
+`run_analysis.sh`, `qicas_report.py`). They never read these trees: the runs were filed by hand, and `qicas_report` cannot read
+`_dmrgCI.h5`. Even so, file a new (28e,32o) run into its line's `scan_*/` folder by hand, and do not point `run_analysis.sh` here.
+
 ## Archive levels: basis set and symmetry (2026-09-15)
 
 Every tree opens with the basis set and files the point group right below its

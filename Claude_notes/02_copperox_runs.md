@@ -797,9 +797,50 @@ F80 `242794`, F100 `241940`).
     It wrote no `.h5`. The log, QCMaquis.log and m = 256 MPS are in `instructive_fails/`.
   * **[cluster]** Before filing, all 17 runs of this batch (this array, `252611`, `16e14o_29o_m64_tol2`) were byte-checked against scratch:
     every home file was identical. Then their scratch (5.9 GB) and their 34 slurm out/err were deleted.
+* **[cluster]** **Cold m = 1024 DMRG-CI, default order, `ietl_jcd_maxiter = 10000`, submitted 2026-12-11 as array `253319`
+  (`28e32o_qicasCI_m1024cold`, tasks 0–5 = F00…F100), FAILED at 5 of 6 geometries, F60 usable, see results below** (`py4qiqas/make_28e32o_m512cold_inputs.py --m 1024`,
+  `prep_dir/Cu2O2_28e32o_<F>_qicasCI_m1024cold.inp`). User's request. It is the `252095` cold m = 512 input with only
+  `max_bond_dimension` 1024 and the output stem `.28e32o_qicas_dmrgCI_m1024cold.h5` (diffed). Orbitals: the `scan_ref64/` QICAS
+  orbitals (byte-checked). It is the first *cold* m = 1024: the only earlier m = 1024 (`252031`) was a warm restart. Every default-order run
+  at m ≥ 512 so far broke at the 7th two-site update (§36–§38), so this tests whether that holds cold at m = 1024 too.
+  httc_high_mem / httc_mid_HM, **600G** (252031 ran at 400G; a cold run adds full sweeps and the m = 1024 RDM measurement, where the
+  F00 m = 256 Fiedler job was killed), 32 CPUs, 4-23:55. If it works, an m = 1024 sweep is ~8× an m = 512 one (~2 h), so a long run
+  can hit the wall time, and with copy-back only at the end that loses everything. **Check first:** a jump at microiteration 6 of
+  some sweep; any mid-sweep energy far below −3456 Eh (sub-variational); final energy against the default m = 256 and the Fiedler
+  m = 512; `props.h5` m 1024 and `ietl_jcd_maxiter` 10000. If it works, file under `scan_ref64/CI_m1024cold/`; if not, in `instructive_fails/`.
+  **Results (all six finished 2026-12-12/13; checked and filed 2026-12-14, findings §40).** Jobs F00…F100 = `253416` / `253417` /
+  `253418` / `253443` / `253476` / `253319` (tasks 0–5 of `253319`). All `_RC_ALL_IS_WELL_`, 1.7–6.5 h, MaxRSS ≈ 216 GiB each
+  (600G request is ~2.8× too much). `props.h5`: m 1024, `ietl_jcd_maxiter` 10000, `orbital_order` 1…32. JD converged every update
+  (≤ 192 iterations, none unconverged). **Only F60 ran to a normal end. The other five went sub-variational or jumped mid-sweep, and
+  stopped on a non-improving sweep (§10), so their reported final energies lie 59–559 mEh above their own best sweep.**
+
+  | F | job | sweeps | wall | best sweep end / Eh | final / Eh | lowest mid-sweep / Eh | best − m256 default / mEh | best − m512 Fiedler / mEh |
+  |---|---|---|---|---|---|---|---|---|
+  | F00 | 253416 | 6 | 4.4 h | −3455.63917 (sw 4) | −3455.36423 | −3463.94 | −26.7 | −27.7 (Fiedler F00 stuck) |
+  | F20 | 253417 | 2 | 3.8 h | −3455.46547 (sw 0) | −3455.40642 | **−3900.79** | +163 | +192 |
+  | F40 | 253418 | 5 | 6.5 h | −3455.65967 (sw 3) | −3455.37457 | **−4405.69** | −20.5 | +3.7 |
+  | F60 | 253443 | 10 | 5.6 h | −3455.66416 (sw 8) | **−3455.66411** | −3457.24 (sw 5, recovered) | −18.1 (final) | −3.6 (final) |
+  | F80 | 253476 | 2 | 1.7 h | −3455.52153 (sw 0) | −3455.46163 | −3455.77 | +128 | +147 |
+  | F100 | 253319 | 4 | 4.1 h | −3455.65200 (sw 2) | −3455.09274 | −3526.29 | −5.4 | +15.5 |
+
+  "m256 default" = the archived default-order m = 256 (F00 −3455.61246, rest as in the `qicasDMRG_m512` entry); "m512 Fiedler" = `252611`.
+  * **Where it breaks.** Not at microiteration 6 any more. The catastrophic drops start at **forward microiteration 10** (sites
+    10–11): F20 sw 1 (−444 Eh in one update), F40 sw 4 (−621 Eh), F100 sw 3 (−70 Eh), F00 sw 5 (−8.0 Eh). F80 sw 1 jumps +41 mEh there
+    and goes −152 / +304 mEh around backward microiteration 50–51. In every run and almost every sweep, **forward microiteration 27
+    raises the energy by 22–38 mEh** and the backward sweep recovers it; F60 sw 5 dropped 1.59 Eh there and came back at backward
+    microiteration 34. F60 also rises ~9 mEh at microiteration 8 in every sweep.
+  * **F60 is the only usable point:** −3455.66411 Eh, 10 sweeps, the last change +0.05 mEh (sweep 9 vs 8), i.e. stopped on the
+    non-improving test at ~1e-5 Eh precision. It is 18.1 mEh below default m = 256 and 3.6 mEh below Fiedler m = 512 (−3455.66056),
+    the first m = 1024 point below m = 512. Caveat: its sweep 5 dipped to −3457.24 Eh mid-sweep before recovering.
+  * **[cluster]** F60 filed in `qicas_runs/ANO-RCC-VTZP/28e32o/D2h/28e56o/scan_ref64/CI_m1024cold/`, F00/F20/F40/F80/F100 in `instructive_fails/`
+    (whole folders: log, QCMaquis.log, `.28e32o_qicas_dmrgCI_m1024cold.h5`, 33-file m = 1024 MPS in `.chkpfiles/`, `Analysis_plots_*`,
+    `run_scripts.log`). Log, QCMaquis.log, `.h5` and MPS byte-identical to scratch (2026-12-14); then the six scratch dirs (19 GB)
+    and the 12 slurm out/err in `prep_dir/` were deleted. Inputs and job list stay in `prep_dir/`.
 * **[cluster]** **(16e,14o) from the in-plane (28e,29o) reference at m = 64, conv 1e-2, F00…F100, 2026-12-09/10 — filed 2026-12-11** with
   `sort_results.sh` into `reference_runs/…/28e29o/D2h/`, `qicas_runs/…/16e14o/D2h/28e29o/`, `casscf_and_ci_runs/…/16e14o/D2h/`
-  (new trees on home; the m = 8/16/32 runs of §29 are in the off-home archive). Gap closed 41.3/42.0/41.6/41.3/40.1/42.6 %,
+  (new trees on home; the m = 8/16/32 runs of §29 are in the off-home archive). **The user then moved them to the off-home archive
+  (2026-12-11)**, next to the m = 8/16/32 runs of §29. Their `qicas_runs/` and `casscf_and_ci_runs/` copies are gone from home.
+  The six reference copies (`reference_runs/ANO-RCC-VTZP/28e29o/D2h/`, 32 MB) were still on home afterwards. Gap closed 41.3/42.0/41.6/41.3/40.1/42.6 %,
   the same as m = 16 (findings §39).
   `prep_dir/Cu2O2_16e14o_<F>_29o_m64_tol2.inp`: the `29o_tol2` recipe of `make_29oop_inputs.py` (target A, in-job HF baselines) at
   m = 64; F20–F100 are the F00 input with only `coord` changed (windows identical at all geometries). F00 job `252654`, F20–F100

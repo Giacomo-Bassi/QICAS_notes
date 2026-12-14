@@ -2268,3 +2268,32 @@ Target A on `29o`, tol 1e-2, the §29 recipe at m = 64. It closes **41.3 / 42.0 
 (F00…F100), against 41.5 / 41.9 / 41.3 / 41.0 / 39.8 / 42.4 % at m = 16 (§29). Larger m buys ≤ 0.3 points: in 29o the answer is
 settled by m = 16, as §30 found for 36o by m = 32. QICAS → CASSCF reproduces the plain CASSCF exactly at F00–F80. At F100 it ends
 **1.27 mEh below** it, a slightly different CASSCF minimum (the F100 baseline is the §20 trouble spot again, here only mildly).
+
+## 40. Cold m = 1024 in default order fails at 5 of 6 geometries; the break moves to the next irrep boundary (microiteration 10); F60 gives the first m = 1024 point below m = 512 (2026-12-14)
+
+Runs: array `253319` (cold m = 1024 DMRG-CI on the `scan_ref64/` QICAS orbitals, default order, `ietl_jcd_maxiter = 10000`; the
+`252095` input with only m changed). Numbers and job ids are in `02_copperox_runs.md`. F60 is filed under
+`scan_ref64/CI_m1024cold/`, the other five in `instructive_fails/`. `props.h5` confirms m 1024, `ietl_jcd_maxiter` 10000, order 1…32.
+
+* **A cold start and an uncapped Jacobi-Davidson do not rescue the default order at m = 1024.** JD converged every update (≤ 192
+  iterations). Still, F00, F20, F40 and F100 each fell sub-variationally in one update (by 8 Eh, 444 Eh, 621 Eh and 70 Eh) and ended
+  on a non-improving sweep (§10). F80 jumped +41 / −152 / +304 mEh in its first full sweep and stopped there. Reported finals are 59–559 mEh
+  above each run's own best sweep end, so those `.h5` energies are unusable.
+* **The break is no longer at microiteration 6.** All catastrophic drops start at **forward microiteration 10** (sites 10–11). In
+  the default order (`site_types` 0×6, 1×4, 2×4, …) site 10 is the **first orbital of the third irrep**, just as site 6 (the §38
+  break) is the first of the second. So at m ≥ 512 the default order breaks at an irrep boundary, and at m = 1024 at the next one.
+  Backward microiteration m acts on sites 61 − m (31 bonds); anomalies seen there (m = 51 → site 10, m = 34 → site 27) fall on the
+  same sites as the forward ones, which supports a site-local fault rather than a sweep-direction one.
+* **A second, milder recurring defect at forward microiteration 27** (sites 27–28, inside irrep 6, not on a boundary): in nearly
+  every sweep of every run the energy rises 22–38 mEh there and the backward half recovers it. At F60 sweep 5 it was a −1.59 Eh dip
+  that also recovered (backward microiteration 34 = site 27). F60 also rises ~9 mEh at microiteration 8 each sweep. Why site 27 is not
+  yet understood.
+* **Before breaking, m = 1024 does gain.** Best sweep ends below the default m = 256: F00 −26.7, F40 −20.5, F60 −18.1, F100 −5.4 mEh.
+  Against Fiedler m = 512 (§39) only F60 is lower (−3.6 mEh, −3455.66411 Eh, the first m = 1024 below m = 512). F40 and F100 were
+  still 3.7 and 15.5 mEh above it when they broke. F00's best (−3455.63917) is 27.7 mEh below its stuck Fiedler m = 512, so a good
+  F00 m ≥ 512 energy exists and the F00 Fiedler order (§39) is what traps it.
+* **F60 is a usable point, with a caveat:** 10 sweeps, last change +0.05 mEh, but sweep 5 went 1.6 Eh sub-variational mid-sweep before
+  recovering. Treat it as a bound, not a converged m = 1024 value.
+* **Cost [cluster]:** 1.7–6.5 h, MaxRSS ≈ 216 GiB at every geometry (600G requested). Wall time per sweep 0.5–0.9 h in the healthy runs (F20, whose 2 sweeps went sub-variational, 1.9 h).
+* **Reading.** This settles §38's question: the default-order failure is tied to the irrep-block boundaries and gets worse with m, not
+  a cold/warm or JD-cap effect. The next m = 1024 should be cold and Fiedler-ordered (F20's order for F00, §39), with ≥ 250G.
