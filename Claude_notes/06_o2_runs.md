@@ -533,6 +533,17 @@ first submitted as `249671`/`249672` with the script defaults, cancelled before 
     rerun only `&QICAS` from the same stored reference RDMs (`RDMS =`, as the iterscans do), or run the DMRG
     single-threaded.**
 
+20. **[cluster]** **Submitted 2026-12-15: three QICAS orderings on one shared reference per geometry** (singlet array
+    `254052`, triplet `254053`, `QICAS.molcas_O2geom_array_HM.slurm`, `--array=0-29%10`, 8 CPUs / 20 GB / 5:55,
+    httc_high_mem / httc_light_HM; templates `prep_dir/O2_qicas_{singlet,triplet}.inp` via `INP_TPL`; runs land as
+    `O2_qicas_<spin>_<geom>_<jobid>`). Each job: (8e,6o) baseline CASCI + CASSCF; one (12e,32o) DMRG-CI reference at
+    m = 32, **`conv_thresh` 1e-6, `nsweeps` 5** (deliberately less converged than item 15's 1e-8 / 100000); then three
+    `&QICAS` blocks from the same `RDMS`, each followed by CASCI + CASSCF: `HYBR`, no ordering keyword (NONE/NONE), and
+    `EREOrder` (ENTROPY/ENTROPY). Outputs `qicas_{HYBR,NONE,ENTR}.h5`, `8e6o_qicas_{HYBR,NONE,ENTR}_cas{CI,SCF}.h5`.
+    Sharing the reference inside one job removes the rerun noise of item 19 from the ordering comparison.
+    **`o2_sort_runs.py` and `o2_scan.py` do not handle three QICAS variants per run yet** (file names, 8 RASSCF
+    blocks); adapt them before sorting. The template headers still describe an older (12e,26o) m = 8 run.
+
 ### Iteration scans (2026-09-29/30, `iterscan_*`)
 
 **[cluster]** These were never in this file. Each one takes one geometry (r = 1.2075 Å) and one

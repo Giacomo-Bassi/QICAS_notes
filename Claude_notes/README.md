@@ -54,6 +54,10 @@ cluster-specific statement the same way.**
 `technical_tests/`. QICAS scratch cleaned (ordertest pair and the two `O2_QOdmrgCI_triplet_12075` runs, all byte-checked against the archive).
 See [`02_copperox_runs.md`](02_copperox_runs.md).
 
+**[cluster]** 2026-12-15. **O2: submitted HYBR vs NONE vs EREOrder QICAS on one shared (12e,32o) m = 32 reference per
+geometry** (1e-6, 5 sweeps; singlet `254052`, triplet `254053`, 30 geometries each). The earlier entropy rerun was deleted.
+Sorter and scan parser need adapting first. See [`06_o2_runs.md`](06_o2_runs.md) item 20.
+
 **[cluster]** 2026-12-14. **Cold m = 1024 default-order array `253319` done: failed at 5 of 6 geometries** (sub-variational
 drops starting at microiteration 10, the next irrep boundary after §38's microiteration 6). F60 is usable (−3455.66411 Eh,
 3.6 mEh below Fiedler m = 512). Findings §40; F60 in `scan_ref64/CI_m1024cold/`, the rest in `instructive_fails/`, scratch cleaned.
