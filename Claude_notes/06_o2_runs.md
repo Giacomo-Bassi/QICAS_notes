@@ -544,6 +544,15 @@ first submitted as `249671`/`249672` with the script defaults, cancelled before 
     **`o2_sort_runs.py` and `o2_scan.py` do not handle three QICAS variants per run yet** (file names, 8 RASSCF
     blocks); adapt them before sorting. The template headers still describe an older (12e,26o) m = 8 run.
 
+21. **[cluster]** **Submitted 2026-12-15: (8e,6o) quintet scan, HYBR only, tight reference** (array `5795562` on the
+    **serial** cluster, `QICAS.molcas_O2_Tgeom_array_serial.slurm` defaults: serial_std, QOS cm4_serial, 16 CPUs, 20 GB,
+    23:55, tasks 0–29 %10; `INP_TPL=O2_qicas_quintet`; runs `O2_qicas_quintet_<geom>_<jobid>`). Template
+    `prep_dir/O2_qicas_quintet.inp`: `Spin = 5` everywhere; (8e,6o) baseline; (12e,32o) DMRG-CI reference at m = 32 with
+    item 15's **`conv_thresh` 1e-8, `nsweeps` 100000**, `SOCC = 2222uuuu` + 24 zeros (4 open shells on RHF MOs 7–10, about
+    ⁵Πg near r_e; which orbitals those are changes with r); one `&QICAS` with `HYBR`, CASCI + CASSCF with the standard
+    names. Differs from item 15 only in spin; 16 instead of 8 CPUs, so wall times are not directly comparable.
+    **`o2_layout.RUN` accepts only `singlet|triplet`**: add `quintet` (and check `o2_scan`'s spin handling) before sorting.
+
 ### Iteration scans (2026-09-29/30, `iterscan_*`)
 
 **[cluster]** These were never in this file. Each one takes one geometry (r = 1.2075 Å) and one

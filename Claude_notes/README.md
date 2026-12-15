@@ -54,6 +54,9 @@ cluster-specific statement the same way.**
 `technical_tests/`. QICAS scratch cleaned (ordertest pair and the two `O2_QOdmrgCI_triplet_12075` runs, all byte-checked against the archive).
 See [`02_copperox_runs.md`](02_copperox_runs.md).
 
+**[cluster]** 2026-12-15 (later). **O2: (8e,6o) quintet scan submitted on serial** (`5795562`, 30 geometries, HYBR only,
+tight m = 32 reference as in item 15). The singlet/triplet three-ordering arrays stay as submitted. [`06_o2_runs.md`](06_o2_runs.md) item 21.
+
 **[cluster]** 2026-12-15. **O2: submitted HYBR vs NONE vs EREOrder QICAS on one shared (12e,32o) m = 32 reference per
 geometry** (1e-6, 5 sweeps; singlet `254052`, triplet `254053`, 30 geometries each). The earlier entropy rerun was deleted.
 Sorter and scan parser need adapting first. See [`06_o2_runs.md`](06_o2_runs.md) item 20.
