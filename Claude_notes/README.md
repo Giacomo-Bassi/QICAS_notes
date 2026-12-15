@@ -46,6 +46,9 @@ cluster-specific statement the same way.**
 | [`source_code/To_check_on_the_code.md`](source_code/To_check_on_the_code.md) | **open items only**: unanswered questions about what `src/qicas` assumes; settled items are deleted (restrictions move to `Known_limitations.md`) |
 | [`source_code/Known_limitations.md`](source_code/Known_limitations.md) | what `&QICAS` does not support (e.g. Fiedler-ordered references) and how to stay clear of it |
 
+**[cluster]** 2026-12-15 (later). **Submitted: cold m = 1024 DMRG-CI in F20's Fiedler order, all six geometries, array `254051`**
+(`28e32o_qicasCI_m1024f20order`, 600G). Watch for the 1-RDM `rc=-9` below. See [`02_copperox_runs.md`](02_copperox_runs.md).
+
 **[cluster]** 2026-12-15. **CopperOx `orbital_order` test (`253903`): the order must be quoted; the quoted run was killed (rc = −9) in the
 1-RDM measurement at m = 32, like F00 m = 256 Fiedler `5783567`; not yet understood.** Settle that before submitting `28e32o_qicasCI_m1024f20order`. Both runs in
 `technical_tests/`. QICAS scratch cleaned (ordertest pair and the two `O2_QOdmrgCI_triplet_12075` runs, all byte-checked against the archive).

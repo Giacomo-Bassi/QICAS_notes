@@ -839,6 +839,15 @@ F80 `242794`, F100 `241940`).
     (whole folders: log, QCMaquis.log, `.28e32o_qicas_dmrgCI_m1024cold.h5`, 33-file m = 1024 MPS in `.chkpfiles/`, `Analysis_plots_*`,
     `run_scripts.log`). Log, QCMaquis.log, `.h5` and MPS byte-identical to scratch (2026-12-14); then the six scratch dirs (19 GB)
     and the 12 slurm out/err in `prep_dir/` were deleted. Inputs and job list stay in `prep_dir/`.
+* **[cluster]** **Cold m = 1024 in F20's Fiedler order, submitted 2026-12-15 as array `254051` (`28e32o_qicasCI_m1024f20order`,
+  tasks 0–5 = F00…F100).** Inputs = the `253319` (m1024cold) ones plus one line, `orbital_order = "<F20 Fiedler order>"` (quoted, see
+  the syntax test below), and the output stem `.28e32o_qicas_dmrgCI_m1024f20order.h5` (diffed). One order for all six geometries, so
+  F00 does not use its own trapping Fiedler order (§39). Resources as `253319`: httc_high_mem / httc_mid_HM, 600G, 32 CPUs, 4-23:55;
+  slurm out/err `prep_dir/Cu2O2_28e32o_m1024f20order_<task>.slurm*`. Submitted **without** first resolving the syntax test's rc = −9
+  in the 1-RDM measurement (user's call). **Check first:** `props.h5` `orbital_order` = the F20 list; no sub-variational drop
+  mid-sweep (§40 broke at forward microiteration 10); the run reaches "Measuring oneptdm" **and** writes the `.h5` (an `rc=-9` there
+  with sacct `COMPLETED 0:0` is the `5783567`/`253904` failure); final energies against Fiedler m = 512 (`252611`) and F60 m1024cold
+  (−3455.66411 Eh).
 * **[cluster]** **`orbital_order` syntax test, F20, array `253903` (2026-12-14; checked and filed 2026-12-15).** Before the
   `28e32o_qicasCI_m1024f20order` family (F20's Fiedler order given explicitly at every geometry, inputs in `prep_dir/`), two copies of a
   short (28e,32o) DMRG-CI on the F20 QICAS orbitals (`Cu2O2_F20_28e32o_qicas_242690.h5`, m = 32, `nsweeps = 2`, tol 1e-6,
