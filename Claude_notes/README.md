@@ -46,15 +46,6 @@ cluster-specific statement the same way.**
 | [`source_code/To_check_on_the_code.md`](source_code/To_check_on_the_code.md) | **open items only**: unanswered questions about what `src/qicas` assumes; settled items are deleted (restrictions move to `Known_limitations.md`) |
 | [`source_code/Known_limitations.md`](source_code/Known_limitations.md) | what `&QICAS` does not support (e.g. Fiedler-ordered references) and how to stay clear of it |
 
-2026-12-15. **O2: the entropy-ordering rerun (`253905`/`253906`) is sorted and analysed** as
-`scan_8e6o_ref12e32o_m32_ordnone-entropy` (the QICAS ordering is now part of the O2 scan name). Same CASCI as HYBR
-within ±0.01 eV at 25/30 points per spin; at singlet 0.90/0.95 Å it picks a worse space (+0.6–0.7 eV, core-like
-orbitals), at singlet 1.45–1.70 Å a CASSCF 0.5 eV below the baseline that is not the valence space, and at triplet
-1.70 Å +0.5 eV. The m = 32 reference itself differs between the two scans by up to 122 meV, so ordering is not the only
-change. See [`06_o2_runs.md`](06_o2_runs.md) item 20. **[cluster]** Scratch (49 GB) and slurm files deleted after byte checks.
-
-**[cluster]** 2026-12-14 (later). **O2: `scan_8e6o_ref12e32o_m32` resubmitted with QICAS entropy ordering** (`INITord NONE`, `ITMOde ENTROPY` instead of `HYBR`; singlet `253905`, triplet `253906`, 30 geometries each). See [`06_o2_runs.md`](06_o2_runs.md) item 19.
-
 **[cluster]** 2026-12-14. **Cold m = 1024 default-order array `253319` done: failed at 5 of 6 geometries** (sub-variational
 drops starting at microiteration 10, the next irrep boundary after §38's microiteration 6). F60 is usable (−3455.66411 Eh,
 3.6 mEh below Fiedler m = 512). Findings §40; F60 in `scan_ref64/CI_m1024cold/`, the rest in `instructive_fails/`, scratch cleaned.

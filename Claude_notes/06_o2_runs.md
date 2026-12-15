@@ -38,7 +38,6 @@ A **scan** is one target space at one reference bond dimension m and one DMRG
 | `scan_12e8o_ref12e32o_m4` | (12e,8o) | **4** | 1e-8 | 242229–242513 | 242230–242514 | 2026-11-25 |
 | `scan_12e8o_ref12e32o_m4_tol1e-4` | (12e,8o) | 4 | 1e-4 | 242231–242503 | 242232–242504 | 2026-11-25 |
 | `scan_8e6o_ref12e32o_m32` | (8e,6o) | 32 | 1e-8 | 249726, 249728–249765 | 249727, 249742–249791 | 2026-12-08; sorted the same day (item 15) |
-| `scan_8e6o_ref12e32o_m32_ordnone-entropy` | (8e,6o), QICAS `INITord NONE` + `ITMOde ENTROPY` | 32 | 1e-8 | 253905, 253917–253945 | 253906, 253946–253974 | 2026-12-14; sorted 2026-12-15 (item 20) |
 
 **Where the scans are.** Every row through `ref12e32o_m4_tol1e-4` is in
 `Implementation_data_27Nov2026/O2/`. `Implementation_data_08Dec2026/O2/` holds
@@ -93,8 +92,8 @@ Implementation_data/O2/
 * The `_tol<t>` suffix appears only when `conv_thresh` is not 1e-8.
 * The `_ord<init>-<iter>` suffix (2026-12-15) is the QICAS orbital ordering, `INITord`-`ITMOde` in lower
   case, read from the `&QICAS` echo in the log (`Initial ordering (INITord) : …`). It appears only when the
-  ordering is not the default HYBR/HYBR; a log without the echo counts as HYBR/HYBR. First use:
-  `_ordnone-entropy`. Before this the sorter would have merged an entropy-ordered scan into the HYBR one.
+  ordering is not the default HYBR/HYBR (e.g. `_ordnone-entropy` for `INITord NONE` + `ITMOde ENTROPY`);
+  a log without the echo counts as HYBR/HYBR. Without it the sorter would merge scans that differ only in ordering.
 * This is **not** the CopperOx archive (`reference_runs/`, `qicas_runs/`,
   `casscf_and_ci_runs/`, `05_tooling.md`): O2 has one basis and one symmetry, and
   the scan is the unit every O2 figure is drawn for.
@@ -526,61 +525,13 @@ first submitted as `249671`/`249672` with the script defaults, cancelled before 
       run of it is on disk in either snapshot, and its scan folder is
       triplet-only. The same holds for 26o m8 tol1e-2.
 
-19. **[cluster]** **Submitted 2026-12-14: `scan_8e6o_ref12e32o_m32` repeated with entropy ordering in QICAS**
-    (singlet array `253905`, triplet `253906`, `QICAS.molcas_O2geom_array_HM.slurm`, tasks 0–29 %10, overridden on
-    the command line to the original scan's 8 CPUs / 20 GB / 5:55, httc_high_mem / httc_light_HM).
-    Templates `prep_dir/O2_qicas_<spin>_act8r32m32ent.inp` are the `act8r32m32` ones with the `&QICAS` line `HYBR`
-    (hybrid reordering before and at every iteration) replaced by `INITord NONE` + `ITMOde ENTROPY`
-    (no reordering before the minimiser, `order_orbitals_by_entropy` at every iteration). Everything else is the same:
-    reference, m = 32, tol 1e-8, target, baselines. One variable changes. Runs are `O2_qicas_<spin>_act8r32m32ent_<geom>_<jobid>`;
-    once sorted, file as a sibling of `scan_8e6o_ref12e32o_m32` with an ordering tag. Compare with item 15. No DMRG-CI on
-    the new QICAS orbitals (`qicasorb_dmrgCI_*`) is set up yet.
-    **Done: 60/60 COMPLETED, "Happy landing"; sorted and analysed 2026-12-15, see item 20.**
-
-20. **`scan_8e6o_ref12e32o_m32_ordnone-entropy` (sorted and analysed 2026-12-15): entropy ordering gives the same
-    answer as HYBR at 25 of 30 points per spin, and a different QICAS active space at 5.** Compare item 15.
-
-    CASCI on QICAS orbitals − baseline CASSCF, eV, median / p90 / max (30 points per spin):
-
-    | QICAS ordering | singlet | triplet |
-    |---|---|---|
-    | HYBR / HYBR (item 15) | 0.199 / 0.236 / 0.31 (0.90 Å) | 0.196 / 0.234 / 0.60 (0.90 Å) |
-    | NONE / ENTROPY | 0.195 / 0.235 / 0.99 (0.95 Å) | 0.197 / 0.245 / 0.68 (1.70 Å) |
-
-    QICAS CASCI, entropy − HYBR, is within ±0.01 eV at every point except these:
-
-    | spin, r (Å) | CASCI ent − HYBR (eV) | what the entropy-ordered space is |
-    |---|---|---|
-    | singlet 0.90, 0.95 | +0.58, +0.70 | QICAS CASSCF 0.80/0.92 eV **above** the baseline, 8–9 orbital-optimisation warnings; two active orbitals at occupation 2.000000 (core-like orbitals pulled into the space) |
-    | singlet 1.35 | −0.06 | same CASSCF solution as HYBR |
-    | singlet 1.45–1.70 | −0.49, −0.53, −0.45, −0.23 | QICAS CASSCF 0.48–0.53 eV **below** the HF-started baseline (HYBR: ≤ 0.07 eV below, item 15). One active orbital at occupation 0.0125 and only one at ≈ 1.97, i.e. a valence orbital swapped for a weakly occupied one. A lower (8e,6o)-sized CASSCF, but not the valence space. |
-    | triplet 1.70 | +0.52 | QICAS CASSCF 0.07 eV above the baseline; occupations 1.78 0.22 1.02 0.013 1.96 1.000 against HYBR's π/π* set |
-
-    * **Caveat — the reference did not stay fixed.** The (12e,32o) m = 32 DMRG-CI reference is not reproducible
-      run to run: entropy − HYBR reference energy differs by > 1 meV at 11 singlet points (up to +122 meV at
-      1.45 Å) and 6 triplet points (up to 43 meV), with different sweep counts. So "one variable changes" (item 19)
-      holds for the input, not for the RDMs QICAS saw. Part of the 1.45 Å difference can come from the reference.
-      **Why (checked 2026-12-15):** the DMRG inputs are identical (m = 32, `conv_thresh` 1e-8, `nsweeps` 100000, no
-      seed or `init_type`) and the first microiteration energy is bit-identical, so the start MPS is the same. The two
-      runs part at microiteration 1–2 by ~1e-15 Eh, i.e. floating-point rounding. **[cluster]** Singlet 1.45 Å ran both
-      times on the same node (`hpdar06c01s03`, 8 threads), so it is the multithreaded summation order, not the hardware.
-      A heavily truncated m = 32 (12e,32o) run with noise 0.01 in the first sweeps amplifies that: differences pass 1e-6 Eh
-      within sweeps 0–10, and the run either ends in the same minimum (final energies within 1 µEh, most points) or in a
-      different one. At singlet 1.45 Å the HYBR-scan reference ran 155 sweeps to −149.935946 Eh; the entropy-scan one
-      stopped after 26 sweeps at −149.931455 Eh (+4.5 mEh = 122 meV), a stall that met the 1e-8 criterion. So at 1.45 Å
-      the entropy run got the *worse* reference and still the lower QICAS CASSCF. **Consequence: any rerun of a scan
-      changes the reference at some points. For a clean comparison of QICAS settings, rerun only `&QICAS` from the same
-      stored reference RDMs (`RDMS =`, as the iterscans do), or force single-threaded DMRG.**
-    * QICAS converged at all 60 points. Median 225/226 QICAS steps (HYBR 224/224); max 740 singlet (HYBR 584).
-    * QICAS route wall time: median 14.8 / 18.4 min (singlet/triplet), max 32 / 83 min (HYBR 16.9 / 15.6, max 26 / 65).
-    * Baselines are identical to the HYBR scan's (0 Eh difference at all 60 points). This scan **keeps its own
-      `casscf_casci/`**, the only (8e,6o) baseline on home (the m16 scan that held it is off home), and
-      `scan_8e6o_ref12e32o_m32` now borrows from it; its `o2_scan.py` rerun reproduces item 15's
-      `lost_base` flags (55–68 meV at 1.40–1.60 Å).
-    * **[cluster]** `o2_window_gaps.py` was run while scratch existed (`analysis/o2_window_gaps.{csv,png}`; the SCF
-      gaps do not depend on the ordering, so they hold for the HYBR m32 scan too). `o2_plots.py` run;
-      `o2_cas_spaces.py` not rerun. Scratch (49 GB, 60 folders) deleted after all 60 logs and QCMaquis logs were
-      byte-checked against the archive; the 120 slurm out/err (module and legend warnings only) deleted.
+19. **The (12e,32o) m = 32 DMRG-CI reference is not bit-reproducible between reruns (2026-12-15).** Same input,
+    same start (first microiteration bit-identical); runs part at ~1e-15 Eh from multithreaded summation order
+    (**[cluster]** also on the same node, 8 threads). With m = 32 and noise 0.01 in the first sweeps this grows past
+    1e-6 Eh within sweeps 0–10; most points end in the same minimum (< 1 µEh), but some stall in another one
+    (seen: up to 122 meV singlet, 43 meV triplet, different sweep counts). **To compare QICAS settings cleanly,
+    rerun only `&QICAS` from the same stored reference RDMs (`RDMS =`, as the iterscans do), or run the DMRG
+    single-threaded.**
 
 ### Iteration scans (2026-09-29/30, `iterscan_*`)
 
