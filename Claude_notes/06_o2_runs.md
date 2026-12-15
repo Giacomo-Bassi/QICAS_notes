@@ -560,6 +560,17 @@ first submitted as `249671`/`249672` with the script defaults, cancelled before 
       run to run: entropy − HYBR reference energy differs by > 1 meV at 11 singlet points (up to +122 meV at
       1.45 Å) and 6 triplet points (up to 43 meV), with different sweep counts. So "one variable changes" (item 19)
       holds for the input, not for the RDMs QICAS saw. Part of the 1.45 Å difference can come from the reference.
+      **Why (checked 2026-12-15):** the DMRG inputs are identical (m = 32, `conv_thresh` 1e-8, `nsweeps` 100000, no
+      seed or `init_type`) and the first microiteration energy is bit-identical, so the start MPS is the same. The two
+      runs part at microiteration 1–2 by ~1e-15 Eh, i.e. floating-point rounding. **[cluster]** Singlet 1.45 Å ran both
+      times on the same node (`hpdar06c01s03`, 8 threads), so it is the multithreaded summation order, not the hardware.
+      A heavily truncated m = 32 (12e,32o) run with noise 0.01 in the first sweeps amplifies that: differences pass 1e-6 Eh
+      within sweeps 0–10, and the run either ends in the same minimum (final energies within 1 µEh, most points) or in a
+      different one. At singlet 1.45 Å the HYBR-scan reference ran 155 sweeps to −149.935946 Eh; the entropy-scan one
+      stopped after 26 sweeps at −149.931455 Eh (+4.5 mEh = 122 meV), a stall that met the 1e-8 criterion. So at 1.45 Å
+      the entropy run got the *worse* reference and still the lower QICAS CASSCF. **Consequence: any rerun of a scan
+      changes the reference at some points. For a clean comparison of QICAS settings, rerun only `&QICAS` from the same
+      stored reference RDMs (`RDMS =`, as the iterscans do), or force single-threaded DMRG.**
     * QICAS converged at all 60 points. Median 225/226 QICAS steps (HYBR 224/224); max 740 singlet (HYBR 584).
     * QICAS route wall time: median 14.8 / 18.4 min (singlet/triplet), max 32 / 83 min (HYBR 16.9 / 15.6, max 26 / 65).
     * Baselines are identical to the HYBR scan's (0 Eh difference at all 60 points). This scan **keeps its own
