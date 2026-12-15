@@ -385,6 +385,7 @@ depends on the target's m. The reference is cheap on purpose: m = 16 or 64,
 | `hfDMRGSCF_m128` / `_m256` | baseline DMRG-SCF from SCF orbitals | `5779150`, `5779657`–`5779667` / `243994`–`244269` |
 | `qicasDMRGSCF_m256` | DMRG-SCF started from the m64 QICAS orbitals | `249667` (F00), `249792` (F20), `249793` (F40), `249800` (F80). **F60 and F100 (`249604`) are missing.** |
 | `rsttest_m64to128` | restart test, F00: DMRG-CI m64 cold → m128 restarted | `technical_tests/…_5778898` |
+| `ordertest_bare` / `_quoted` | input test, F20: is an explicit `orbital_order` read bare or only in quotes (DMRG-CI m32, 2 sweeps) | `technical_tests/…_253903`, `…_253904` |
 | **[cluster]** `instructive_fails/…F00_56oDS_m64_dmrg512_242184` | the first F00 attempt: `rc = -9` in the reference `dmrgscf` after 21 min | killed; redone as `243708` |
 
 Also on disk: `qicasDMRGSCF_m128` F00 (`5781253`, −3455.78313 Eh; the HF-start
@@ -499,6 +500,8 @@ labels its points from those. Do the same by hand. `status/sweep` in
 * **[cluster]** **Wall times are not comparable across batches.** The baseline CASSCF is the
   same calculation every time and varies 7-19 s with the node. Compare the ratio
   to that run's own baseline, which is what `qicas_timings.png` prints. §13.
+* **An explicit `orbital_order` in `DMRGSettings` must be in double quotes** (`orbital_order = "18,31,…"`). Bare, QCMaquis
+  aborts with an orbital-count mismatch (test `253903`, above). After any ordered run, check `props.h5` `parameters/orbital_order`.
 * **Every run so far stops on `|dFQI|`, not on the gradient** — `max|grad|` is
   1–100× above its threshold in all of them, including the good ones. The log's
   `Converged:` line is about the cost function only. Finding §4.
@@ -836,6 +839,26 @@ F80 `242794`, F100 `241940`).
     (whole folders: log, QCMaquis.log, `.28e32o_qicas_dmrgCI_m1024cold.h5`, 33-file m = 1024 MPS in `.chkpfiles/`, `Analysis_plots_*`,
     `run_scripts.log`). Log, QCMaquis.log, `.h5` and MPS byte-identical to scratch (2026-12-14); then the six scratch dirs (19 GB)
     and the 12 slurm out/err in `prep_dir/` were deleted. Inputs and job list stay in `prep_dir/`.
+* **[cluster]** **`orbital_order` syntax test, F20, array `253903` (2026-12-14; checked and filed 2026-12-15).** Before the
+  `28e32o_qicasCI_m1024f20order` family (F20's Fiedler order given explicitly at every geometry, inputs in `prep_dir/`), two copies of a
+  short (28e,32o) DMRG-CI on the F20 QICAS orbitals (`Cu2O2_F20_28e32o_qicas_242690.h5`, m = 32, `nsweeps = 2`, tol 1e-6,
+  `ietl_jcd_maxiter` 10000) differed only in how `orbital_order` is written. httc_std, 20G. Task 0 = `quoted` (dir `…_253904`),
+  task 1 = `bare` (dir `…_253903`).
+  * **Bare** (`orbital_order = 18,31,32,…`): QCMaquis aborts before the first sweep, *"Number of orbitals in the orbital order does
+    not match the total number of orbitals"*, `dmrgscf` rc = −6 after ~2 s. Unquoted, the list is not read whole.
+  * **Quoted** (`orbital_order = "18,31,32,…"`): accepted. `props.h5` `parameters/orbital_order` equals the requested F20 Fiedler
+    list. Both sweeps ran (17:19 → 17:23), last energy −3455.56750 Eh (m = 32, not a result). Then `dmrgscf` was **killed (rc = −9)
+    during the 1-RDM measurement** (QCMaquis log ends at "Measuring oneptdm", 8.5 min after the sweeps ended), so
+    `.28e32o_qicas_dmrgCI_ordertest_quoted.h5` was never written. Slurm still says COMPLETED/0 (the wrapper carries on) and reports
+    MaxRSS ≈ 356 GiB against the 20G request. Not understood: a 1-RDM at m = 32 should need almost nothing. **Same signature as
+    F00 m = 256 Fiedler (`5783567`, below):** non-identity order, sweeps done, then `rc=-9` in the 1-RDM measurement with MaxRSS far
+    above the request (298 GB vs 250G) and sacct `COMPLETED 0:0`. The other non-identity-order runs (`252611` m = 512, the F20–F100
+    m = 256 Fiedler runs) measured their RDMs fine, so the order alone does not always trigger it. Cause open.
+  * **Consequence:** the `m1024f20order` inputs already use the quoted form. Before submitting them, settle the rc = −9 (e.g. the same
+    test at m = 32 with a large memory request, and once with the identity order) so a 4-day m = 1024 run is not lost at the last step.
+  * Filed in `technical_tests/` (logs, QCMaquis logs, slurm out/err, `run_scripts.log`; the quoted run also keeps its m = 32
+    `.chkpfiles/` and the scratch `results_state.0.h5`, renamed `…_253904.results_state.0.h5`). Logs byte-identical to scratch;
+    scratch deleted 2026-12-15. The "Failed to run analysis script" lines are py4spectra's post-run step finding no states.
 * **[cluster]** **(16e,14o) from the in-plane (28e,29o) reference at m = 64, conv 1e-2, F00…F100, 2026-12-09/10 — filed 2026-12-11** with
   `sort_results.sh` into `reference_runs/…/28e29o/D2h/`, `qicas_runs/…/16e14o/D2h/28e29o/`, `casscf_and_ci_runs/…/16e14o/D2h/`
   (new trees on home; the m = 8/16/32 runs of §29 are in the off-home archive). **The user then moved them to the off-home archive
