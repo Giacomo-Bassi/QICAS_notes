@@ -46,6 +46,10 @@ cluster-specific statement the same way.**
 | [`source_code/To_check_on_the_code.md`](source_code/To_check_on_the_code.md) | **open items only**: unanswered questions about what `src/qicas` assumes; settled items are deleted (restrictions move to `Known_limitations.md`) |
 | [`source_code/Known_limitations.md`](source_code/Known_limitations.md) | what `&QICAS` does not support (e.g. Fiedler-ordered references) and how to stay clear of it |
 
+**[cluster]** 2026-12-16 (later). **O2: the three orderings submitted again on a (16e,34o) all-electron reference**, serial
+arrays `5797930` (singlet) / `5797931` (triplet); (16e,34o), not (16e,32o), so no virtual of the (12e,32o) runs is lost
+([`06_o2_runs.md`](06_o2_runs.md) item 23).
+
 2026-12-16. **O2: the three-ordering arrays (`254052`/`254053`) and the quintet scan (`5795562`) sorted and analysed**
 ([`06_o2_runs.md`](06_o2_runs.md) item 22, figure `O2/analysis/o2_order_compare.png`). **HYBR and NONE agree** (CASCI ≤ 15 meV
 apart, < 1 meV at 57/60). **ENTROPY loses two active electrons (`N_ActEl` ≈ 6) at 16/59 points**, and those are exactly where it

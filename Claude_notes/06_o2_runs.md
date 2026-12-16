@@ -602,6 +602,16 @@ first submitted as `249671`/`249672` with the script defaults, cancelled before 
       recipe that works for S and T fails for this high-spin state. The cause (the reference DMRG, whose SOCC puts
       the four open shells on RHF MOs 7–10, or QICAS itself) is open.
 
+23. **[cluster]** **Submitted 2026-12-16: the three orderings again on an all-electron (16e,34o) reference** (singlet array
+    `5797930`, triplet `5797931`, **serial** cluster, `QICAS.molcas_O2_Tgeom_array_serial.slurm` defaults: serial_std, 16 CPUs,
+    20 GB, 23:55, tasks 0–29 %10; `INP_TPL=O2_qicas_{singlet,triplet}`). Same templates as item 20 (baseline (8e,6o); m = 32,
+    `conv_thresh` 1e-6, `nsweeps` 5; HYBR / NONE / `EREOrder` on one shared reference) except the reference: `Inactive = 0`,
+    `Nactel = 16`, **`Ras2 = 34`**, `SOCC = 22222222` + 26 zeros (singlet), `2222222uu` + 25 zeros (triplet). The point is a
+    larger reference to make the orderings differ. 34, not 32: (12e,32o) with `Inactive = 2` spans orbitals 3–34, so
+    (16e,34o) adds the two O 1s and drops no virtual; (16e,32o) would have cut at 32|33, whose SCF gap falls to 0.02 eV
+    (1.40 Å) along the scan, against 1.36 eV at 34|35 (`o2_window_gaps.csv` of item 20). The sorter will file them as
+    `scan_8e6o_ref16e34o_m32_tol1e-6[_ordnone-none|_ordentropy-entropy]`. Template headers still describe an old run.
+
 ### Iteration scans (2026-09-29/30, `iterscan_*`)
 
 **[cluster]** These were never in this file. Each one takes one geometry (r = 1.2075 Å) and one
