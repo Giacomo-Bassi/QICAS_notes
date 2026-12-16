@@ -46,6 +46,17 @@ cluster-specific statement the same way.**
 | [`source_code/To_check_on_the_code.md`](source_code/To_check_on_the_code.md) | **open items only**: unanswered questions about what `src/qicas` assumes; settled items are deleted (restrictions move to `Known_limitations.md`) |
 | [`source_code/Known_limitations.md`](source_code/Known_limitations.md) | what `&QICAS` does not support (e.g. Fiedler-ordered references) and how to stay clear of it |
 
+2026-12-16. **O2: the three-ordering arrays (`254052`/`254053`) and the quintet scan (`5795562`) sorted and analysed**
+([`06_o2_runs.md`](06_o2_runs.md) item 22, figure `O2/analysis/o2_order_compare.png`). **HYBR and NONE agree** (CASCI ≤ 15 meV
+apart, < 1 meV at 57/60). **ENTROPY loses two active electrons (`N_ActEl` ≈ 6) at 16/59 points**, and those are exactly where it
+departs: up to +1.2 eV, but at singlet 1.4–1.9 Å its CASSCF is ~0.5 eV *below* the baseline CASSCF (that lower solution is not
+inspected yet). The 1e-6 / 5-sweep reference is a third of the cost and 0.03–1.4 eV high; it hurts the triplet CASCI (median 0.27
+vs 0.20 eV), not the singlet. **Quintet: QICAS loses 1–2 active electrons at 26/30 points** and its CASCI is 6–76 eV off; the
+CASSCF repairs it. Tooling: several QICAS variants per run are filed into one scan per ordering with a cut-down log per
+variant (`o2_layout`, `o2_sort_runs`), quintet spin known everywhere, new `o2_order_compare.py` ([`05_tooling.md`](05_tooling.md)).
+**[cluster]** 90 O2 scratch folders (36 GB) and 180 slurm out/err deleted after the logs and QCMaquis logs were byte-checked
+against the archive; `o2_window_gaps` was run on both new scan sets first.
+
 **[cluster]** 2026-12-15 (later). **Submitted: cold m = 1024 DMRG-CI in F20's Fiedler order, all six geometries, array `254051`**
 (`28e32o_qicasCI_m1024f20order`, 600G). Watch for the 1-RDM `rc=-9` below. See [`02_copperox_runs.md`](02_copperox_runs.md).
 

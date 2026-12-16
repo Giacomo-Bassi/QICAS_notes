@@ -11,7 +11,7 @@ The earlier O2 runs (`O2_qicas_triplet_218148`, `O2_qicas_triplet_noSym_218130`,
 `O2plus_qicas_doublet_218099`) are in `Old_testing/` and predate the workflow
 file layout; nothing here builds on them.
 
-Last updated 2026-12-09 (inventory of `Implementation_data_27Nov2026` and
+Last updated 2026-12-16 (items 20–22 sorted and analysed); before that 2026-12-09 (inventory of `Implementation_data_27Nov2026` and
 `_08Dec2026`; item 18, iterscans, qicasorb), merged on 2026-12-11 with the
 notes kept on the cluster (last updated there 2026-12-08).
 
@@ -37,7 +37,14 @@ A **scan** is one target space at one reference bond dimension m and one DMRG
 | `scan_12e8o_ref12e32o_m8_tol1e-4` | (12e,8o) | 8 | 1e-4 | 242227–242446 | 242228–242500 | 2026-11-25 |
 | `scan_12e8o_ref12e32o_m4` | (12e,8o) | **4** | 1e-8 | 242229–242513 | 242230–242514 | 2026-11-25 |
 | `scan_12e8o_ref12e32o_m4_tol1e-4` | (12e,8o) | 4 | 1e-4 | 242231–242503 | 242232–242504 | 2026-11-25 |
-| `scan_8e6o_ref12e32o_m32` | (8e,6o) | 32 | 1e-8 | 249726, 249728–249765 | 249727, 249742–249791 | 2026-12-08; sorted the same day (item 15) |
+| `scan_8e6o_ref12e32o_m32` | (8e,6o) | 32 | 1e-8 | 249726, 249728–249765 | 249727, 249742–249791 | 2026-12-08; sorted the same day (item 15). **Since 2026-12-16 also the quintet** (array `5795562`, 5795795–5796162; item 21) |
+| `scan_8e6o_ref12e32o_m32_tol1e-6` | (8e,6o), HYBR, 5 sweeps max | 32 | 1e-6 | 254078–254112, 254052 | 254113–254141, 254053 | 2026-12-15; sorted 2026-12-16 (items 20, 22) |
+| `scan_8e6o_ref12e32o_m32_tol1e-6_ordnone-none` | same, `&QICAS` without ordering keyword | 32 | 1e-6 | same jobs | same jobs | same |
+| `scan_8e6o_ref12e32o_m32_tol1e-6_ordentropy-entropy` | same, `EREOrder` | 32 | 1e-6 | same jobs | same jobs (no 3.25 Å) | same |
+
+The three tol1e-6 scans are **one set of 60 jobs**: each job ran one reference and three `&QICAS` blocks on it, and
+the sorter filed each block into the scan of its ordering (Layout, "Several QICAS variants"). Their `dmrg/` pieces are
+the same files, hard-linked; the baseline is only in the HYBR scan's `casscf_casci/`.
 
 **Where the scans are.** Every row through `ref12e32o_m4_tol1e-4` is in
 `Implementation_data_27Nov2026/O2/`. `Implementation_data_08Dec2026/O2/` holds
@@ -94,6 +101,14 @@ Implementation_data/O2/
   case, read from the `&QICAS` echo in the log (`Initial ordering (INITord) : …`). It appears only when the
   ordering is not the default HYBR/HYBR (e.g. `_ordnone-entropy` for `INITord NONE` + `ITMOde ENTROPY`);
   a log without the echo counts as HYBR/HYBR. Without it the sorter would merge scans that differ only in ordering.
+* **Several QICAS variants in one run (2026-12-16).** A job that runs `&QICAS` more than once on one reference
+  writes `.qicas_<TAG>.h5` and `.<t>_qicas_<TAG>_cas{CI,SCF}.h5` per block (TAG = HYBR, NONE, ENTR in `254052`/`254053`).
+  `o2_sort_runs.py` files each variant into the scan of its own ordering (read from that block's `&QICAS` echo):
+  its QICAS files keep their tagged names in that scan's `qicas/`, and the log, `dmrg/` and baseline are hard-linked
+  into every scan of the run. The job's bare `.qicas.h5` (the last block's file copied again) is checked
+  byte-identical and dropped. `o2_layout.view` shows each variant under the standard names, with a log cut down
+  to that one block (`variant_log`), so every reader sees an ordinary one-QICAS run; the archived log stays whole.
+  A variant the job never reached is not filed (triplet 3.25 Å has no ENTR).
 * This is **not** the CopperOx archive (`reference_runs/`, `qicas_runs/`,
   `casscf_and_ci_runs/`, `05_tooling.md`): O2 has one basis and one symmetry, and
   the scan is the unit every O2 figure is drawn for.
@@ -541,8 +556,9 @@ first submitted as `249671`/`249672` with the script defaults, cancelled before 
     `&QICAS` blocks from the same `RDMS`, each followed by CASCI + CASSCF: `HYBR`, no ordering keyword (NONE/NONE), and
     `EREOrder` (ENTROPY/ENTROPY). Outputs `qicas_{HYBR,NONE,ENTR}.h5`, `8e6o_qicas_{HYBR,NONE,ENTR}_cas{CI,SCF}.h5`.
     Sharing the reference inside one job removes the rerun noise of item 19 from the ordering comparison.
-    **`o2_sort_runs.py` and `o2_scan.py` do not handle three QICAS variants per run yet** (file names, 8 RASSCF
-    blocks); adapt them before sorting. The template headers still describe an older (12e,26o) m = 8 run.
+    The template headers still describe an older (12e,26o) m = 8 run. **Sorted and analysed 2026-12-16** into the three
+    `scan_8e6o_ref12e32o_m32_tol1e-6[_ord…]` scans (Layout, "Several QICAS variants"). 59/60 "Happy landing"; triplet
+    3.25 Å (`254137`) stopped when the CASSCF on the NONE orbitals did not converge, so it has no ENTR. Results: item 22.
 
 21. **[cluster]** **Submitted 2026-12-15: (8e,6o) quintet scan, HYBR only, tight reference** (array `5795562` on the
     **serial** cluster, `QICAS.molcas_O2_Tgeom_array_serial.slurm` defaults: serial_std, QOS cm4_serial, 16 CPUs, 20 GB,
@@ -551,7 +567,39 @@ first submitted as `249671`/`249672` with the script defaults, cancelled before 
     item 15's **`conv_thresh` 1e-8, `nsweeps` 100000**, `SOCC = 2222uuuu` + 24 zeros (4 open shells on RHF MOs 7–10, about
     ⁵Πg near r_e; which orbitals those are changes with r); one `&QICAS` with `HYBR`, CASCI + CASSCF with the standard
     names. Differs from item 15 only in spin; 16 instead of 8 CPUs, so wall times are not directly comparable.
-    **`o2_layout.RUN` accepts only `singlet|triplet`**: add `quintet` (and check `o2_scan`'s spin handling) before sorting.
+    **Sorted and analysed 2026-12-16** into `scan_8e6o_ref12e32o_m32`, next to item 15's singlet and triplet (same
+    scan settings); `o2_layout.RUN`, `o2_scan` and `o2_plots` know `quintet`. 28/30 "Happy landing"; 0.95 and
+    3.25 Å stopped when the CASSCF on QICAS orbitals did not converge. Results: item 22.
+
+22. **Results of items 20 and 21 (2026-12-16).** Figure and table across the orderings:
+    `analysis/o2_order_compare.{png,csv}` (`py4qiqas/o2_order_compare.py`). Per-scan figures in each scan's `analysis/`.
+    * **HYBR and NONE give the same answer.** CASCI on QICAS orbitals agree to < 1 meV at 57 of 60 points, and to
+      15 meV at worst (singlet 1.45 Å). NONE needed fewer QICAS steps for the triplet (6814 against 8844 in total,
+      and HYBR hit the 1000-step cap at triplet 0.90/0.95 Å, where NONE converged in 301/368).
+    * **ENTROPY (`EREOrder`) loses two active electrons at 16 of 59 points**: QICAS ends with `N_ActEl` ≈ 6.0 for the
+      (8e,6o) target at singlet 1.40–1.90 Å and triplet 1.05–1.20 and 1.70–2.20 Å. HYBR and NONE never lose one
+      (`N_ActEl` 7.95–7.97 everywhere). Exactly those points are where ENTR departs from HYBR. Everywhere else ENTR
+      gives HYBR's energies, usually with the same number of steps.
+      The departures go both ways. Triplet 1.05–1.20 Å: CASCI 0.7–1.2 eV and CASSCF 0.24–0.60 eV above HYBR's.
+      **Singlet 1.40–1.90 Å: the CASSCF from ENTR orbitals is 0.42–0.55 eV *below* the baseline and HYBR CASSCF**
+      (CASCI 0.37–0.52 eV below HYBR's), and triplet 1.8–2.2 Å is 0.11–0.39 eV below. So at those r the baseline
+      CASSCF is not the lowest (8e,6o) solution. Which orbitals the lower solution holds is **not checked yet**:
+      it could be the better valence space or a non-valence one. Until it is, treat "lost electrons" as a QICAS
+      failure (wrong space for the target) that happens to lead the CASSCF somewhere else.
+    * **The cheap reference (1e-6, 5 sweeps) is 0.03–1.4 eV above item 15's 1e-8 reference** (the triplet is
+      worst, 0.3–1.4 eV at 0.9–1.3 Å). It costs about a third of the time (median 310/333 s against 1008/932 s,
+      singlet/triplet). It barely matters for the singlet, where the median CASCI − lowest CASSCF is 0.20 eV
+      either way. For the triplet it does: median 0.27 against 0.20 eV, worst 0.93 eV at 1.70 Å, where the HYBR
+      CASSCF also lost the solution (+0.51 eV). Item 19's rerun noise is part of this difference, because the
+      references are different runs.
+    * **Quintet: QICAS loses 1–2 active electrons at 26 of 30 points** (`N_ActEl` 5.98–7.00). The CASCI on QICAS
+      orbitals is then **6–76 eV** above the CASSCF. It is usable only at 2.4, 2.8, 3.5 and 3.75 Å (0.12–0.19 eV,
+      `N_ActEl` 7.95), plus 1.15 and 1.2075 Å (0.51–0.53 eV, `N_ActEl` 6.98!). The CASSCF repairs the orbitals: at
+      0.90 and 1.05–1.2075 Å the QICAS-orbital CASSCF lies 0.10–0.58 eV *below* the baseline quintet CASSCF, and
+      it fails only at 0.95 Å (not converged, +1.9 eV). Q − T (baseline CASSCF) runs from 18.8 eV at 0.90 Å to
+      0 at ≥ 3.5 Å, as both go to O(³P) + O(³P). The QICAS cap (1000 steps) was hit at 7 points. So the HYBR
+      recipe that works for S and T fails for this high-spin state. The cause (the reference DMRG, whose SOCC puts
+      the four open shells on RHF MOs 7–10, or QICAS itself) is open.
 
 ### Iteration scans (2026-09-29/30, `iterscan_*`)
 
