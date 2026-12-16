@@ -61,6 +61,11 @@ variant (`o2_layout`, `o2_sort_runs`), quintet spin known everywhere, new `o2_or
 **[cluster]** 90 O2 scratch folders (36 GB) and 180 slurm out/err deleted after the logs and QCMaquis logs were byte-checked
 against the archive; `o2_window_gaps` was run on both new scan sets first.
 
+2026-12-16. **CopperOx m = 1024 in F20's Fiedler order (`254051`): F00 and F20 done and usable.** F00 −3455.64744 Eh
+(35.0 mEh below default m = 256), F20 −3455.66087 Eh (32.0 mEh below m = 256, only 2.9 mEh below Fiedler m = 512, so F20 is near
+converged in m). No `rc=-9` in the 1-RDM step. Both still show mid-sweep sub-variational dips at the right end of the chain, at F20
+down to −4183 Eh, recovered within each sweep; cause open. Tasks 2–5 pending. See [`02_copperox_runs.md`](02_copperox_runs.md).
+
 **[cluster]** 2026-12-15 (later). **Submitted: cold m = 1024 DMRG-CI in F20's Fiedler order, all six geometries, array `254051`**
 (`28e32o_qicasCI_m1024f20order`, 600G). Watch for the 1-RDM `rc=-9` below. See [`02_copperox_runs.md`](02_copperox_runs.md).
 

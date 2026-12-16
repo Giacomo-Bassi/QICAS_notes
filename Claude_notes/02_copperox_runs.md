@@ -848,6 +848,25 @@ F80 `242794`, F100 `241940`).
   mid-sweep (§40 broke at forward microiteration 10); the run reaches "Measuring oneptdm" **and** writes the `.h5` (an `rc=-9` there
   with sacct `COMPLETED 0:0` is the `5783567`/`253904` failure); final energies against Fiedler m = 512 (`252611`) and F60 m1024cold
   (−3455.66411 Eh).
+  * **F00 (task 0, job `254303`) done 2026-12-16, checked:** `props.h5` order = the F20 list; RDMs measured, `.h5` written,
+    rc all well (DMRG-CI 6 h 10 min). 13 sweeps, sweep-end energies monotonic, last change < 1e-9 Eh:
+    **E = −3455.64744 Eh**, **35.0 mEh (0.95 eV, 22.0 kcal mol⁻¹) below default m = 256** (−3455.61246), 8.3 mEh below the best
+    physical F00 so far (m1024cold sweep 4, −3455.63917), 36 mEh below the stuck Fiedler m = 512 (−3455.61152). Gain over m = 256 is
+    in line with F20 (m = 512 Fiedler: 29.1 mEh). **Caveat, same as F60 m1024cold:** in sweeps 1, 2, 3, 5, 6, 7 the energy went
+    5–10 Eh sub-variational at the right end of the chain (forward microiterations 27–33; lowest −3465.10 Eh) and recovered within the
+    same sweep; sweeps 8–12 were clean. F20 (task 1, `254307`) shows the same, worse (below). Tasks 2–5 pending (Resources).
+  * **F20 (task 1, job `254307`) done 2026-12-16, checked:** `props.h5` order = the F20 list, m = 1024; RDMs measured, `.h5`
+    written, `_RC_ALL_IS_WELL_` (DMRG-CI 5 h 49 min, wall 20984 s). 13 sweeps, sweep-end energies monotonic, last change
+    6×10⁻⁷ Eh (stopped on conv_thresh 1e-6): **E = −3455.66087237 Eh**, **32.0 mEh (0.87 eV, 20.1 kcal mol⁻¹) below default
+    m = 256** (−3455.62883) and **2.9 mEh (0.08 eV) below Fiedler m = 512** (`252632`, −3455.65796). m = 512 → 1024 gains only
+    ~3 mEh against 29 mEh for 256 → 512, so F20 is close to converged in m. Sweep 0 already ended at −3455.65818 (≈ the m = 512
+    value); sweeps 1–12 added the last 2.7 mEh. **Caveat, larger than F00:** sub-variational dips in the forward half of sweeps
+    1, 2, 3, 4, 5, 7, 9, 10, 12, always at microiterations 26–34 (right end of the chain); most 2–35 Eh low, but **−4183.53 Eh in
+    sweep 9 and −4072.28 Eh in sweep 12** (~700 Eh off). Each recovered within the sweep and the sweep-end energies are unaffected,
+    so the result stands, but the cause (shared with F00 and F60 m1024cold) is still open. Natural occupations: strongly
+    correlated pairs 1.611/0.306 (irrep 3) and 0.454/1.886 (irrep 7), plus 1.775 (irrep 1); all others > 1.97 or < 0.03.
+    **[cluster]** Run dir (log, QCMaquis log, `.28e32o_qicas_dmrgCI_m1024f20order.h5`, 33-file MPS in `.chkpfiles/`,
+    `Analysis_plots_20261216-113246/`, `run_scripts.log`) in `Implementation_data/CopperOx/`, not yet filed into `qicas_runs/`.
 * **[cluster]** **`orbital_order` syntax test, F20, array `253903` (2026-12-14; checked and filed 2026-12-15).** Before the
   `28e32o_qicasCI_m1024f20order` family (F20's Fiedler order given explicitly at every geometry, inputs in `prep_dir/`), two copies of a
   short (28e,32o) DMRG-CI on the F20 QICAS orbitals (`Cu2O2_F20_28e32o_qicas_242690.h5`, m = 32, `nsweeps = 2`, tol 1e-6,
