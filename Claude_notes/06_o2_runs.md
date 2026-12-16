@@ -571,8 +571,8 @@ first submitted as `249671`/`249672` with the script defaults, cancelled before 
     scan settings); `o2_layout.RUN`, `o2_scan` and `o2_plots` know `quintet`. 28/30 "Happy landing"; 0.95 and
     3.25 Å stopped when the CASSCF on QICAS orbitals did not converge. Results: item 22.
 
-22. **Results of items 20 and 21 (2026-12-16).** Figure and table across the orderings:
-    `analysis/o2_order_compare.{png,csv}` (`py4qiqas/o2_order_compare.py`). Per-scan figures in each scan's `analysis/`.
+22. **Results of items 20 and 21 (2026-12-16).** Figures and table across the orderings:
+    `analysis/o2_order_compare.{png,csv}` and the cumulative view `analysis/o2_order_cumulative.png` (`py4qiqas/o2_order_compare.py`). Per-scan figures in each scan's `analysis/`.
     * **HYBR and NONE give the same answer.** CASCI on QICAS orbitals agree to < 1 meV at 57 of 60 points, and to
       15 meV at worst (singlet 1.45 Å). NONE needed fewer QICAS steps for the triplet (6814 against 8844 in total,
       and HYBR hit the 1000-step cap at triplet 0.90/0.95 Å, where NONE converged in 301/368).
